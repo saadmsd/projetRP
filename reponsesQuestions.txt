@@ -17,3 +17,6 @@ case vide
 n**2 cases
 
 ((K+1)**n**2)*(2)**4*(n-1)
+
+Question 3
+
