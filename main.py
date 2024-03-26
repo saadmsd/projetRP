@@ -97,6 +97,8 @@ def generateRandomInstances(n,k):
                     posok=True
         
     return cellules,verticaux,horizontaux
+
+
     
 def showgrid(n,cellules,verticaux,horizontaux):         
     plt.grid()    
@@ -142,4 +144,30 @@ def showgrid(n,cellules,verticaux,horizontaux):
     #plt.savefig('exemple.png')
 
 
+#Question 4
+    
+def recherche_brut(m , cellules,verticaux,horizontaux):
 
+    n = len(cellules)
+    but = np.where(cellules==-1)
+    # coordonnées de la cible
+    butx = but[0][0]
+    buty = but[1][0]
+    depart = np.where(cellules == 1)
+    # coordonnées de départ
+    departx = depart[0][0]
+    departy = depart[1][0]
+    cout = 0
+    while (cout<m):
+        tmp = np.copy(cellules)
+        # Exploration gauche
+
+
+        cout+=1
+
+
+
+
+
+
+# print(recherche_opti(generateRandomInstances(8,2)[0],generateRandomInstances(8,2)[1],generateRandomInstances(8,2)[2]))
