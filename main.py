@@ -141,15 +141,5 @@ def showgrid(n,cellules,verticaux,horizontaux):
     plt.show()
     #plt.savefig('exemple.png')
 
-    
-n=8
-k=3
-cellules,verticaux,horizontaux=generateRandomInstances(n,k)
-showgrid(n,cellules,verticaux,horizontaux)
-n=16
-k=5
-cellules,verticaux,horizontaux=generateRandomInstances(n,k)
-showgrid(n,cellules,verticaux,horizontaux)
-
 
 
