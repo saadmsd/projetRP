@@ -20,3 +20,7 @@ n**2 cases
 
 Question 3
 
+(5^k ) - 1
+5 : gauche droite haut bas et ne rien faire
+k : nombre de robots
+-1: etat simmilaire a l'etat d'avant
