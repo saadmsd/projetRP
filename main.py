@@ -1,6 +1,7 @@
 import numpy as np
 import random
 from matplotlib import pyplot as plt
+from IPython.display import clear_output
 
 def generateRandomInstances(n,k):
     if not type(n) is int or not type(k) is int:
@@ -145,9 +146,263 @@ def showgrid(n,cellules,verticaux,horizontaux):
 
 
 #Question 4
-    
-def recherche_brut(m , cellules,verticaux,horizontaux):
 
+def rencontre_obstacle(n, x, y, xt, yt, cellules, murs, direction):
+    if (xt<0 or yt<0 or xt>=n or yt>=n):
+        return True
+    if (cellules[xt][yt]!=0 and cellules[xt][yt]!=-1):
+        return True
+    if direction == "gauche":
+        if murs[x][y-1]==1:
+            return True
+    if direction == "droite":
+        if murs[x][y]==1:
+            return True
+    if direction == "haut":
+        if murs[x-1][y]==1:
+            return True
+    if direction == "bas":
+        if murs[x][y]==1:
+            return True
+    return False
+
+def maj_pos(x, y, xt, yt, cellules):
+    cellules[x][y] = 0
+    cellules[xt][yt] = 1
+    return cellules
+
+def explore_gauche(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty):
+    # Exploration gauche
+    fait = False
+    while not rencontre_obstacle(n, x, y, xt, yt-1, tmp, verticaux, "gauche") and not (x == butx and y == buty):
+        print("gauche")
+        
+        xt = x
+        yt = y-1
+        #cout += 1
+        #maj de la position du robot et de la matrice
+        tmp = maj_pos(x, y, xt, yt, tmp)
+        clear_output(wait=True)
+        showgrid(n,tmp,verticaux,horizontaux)
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return x, y, fait
+
+def explore_bas(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty):
+    # Exploration bas
+    fait = False
+    while not rencontre_obstacle(n,  x, y, xt+1, yt, tmp, horizontaux, "bas") and not (x == butx and y == buty):
+        print("bas")
+        
+        xt = x+1
+        yt = y
+        #cout += 1
+        #maj de la position du robot et de la matrice
+        tmp = maj_pos(x, y, xt, yt, tmp)
+        clear_output(wait=True)
+        showgrid(n,tmp,verticaux,horizontaux)
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return x, y, fait
+
+def explore_droite(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty):
+    # Exploration droite
+    fait = False
+    while not rencontre_obstacle(n,  x, y, xt, yt+1, tmp, verticaux, "droite") and not (x == butx and y == buty):
+        print("droite")
+        
+        xt = x
+        yt = y+1
+        #cout += 1
+        #maj de la position du robot et de la matrice
+        tmp = maj_pos(x, y, xt, yt, tmp)
+        clear_output(wait=True)
+        showgrid(n,tmp,verticaux,horizontaux)
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return x, y, fait
+
+def explore_haut(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty):
+    # Exploration haut
+    fait = False
+    while not rencontre_obstacle(n,  x, y, xt-1, yt, tmp, horizontaux, "haut") and not (x == butx and y == buty):
+        print("haut")
+        
+        xt = x-1
+        yt = y
+        #cout += 1
+        #maj de la position du robot et de la matrice
+        tmp = maj_pos(x, y, xt, yt, tmp)
+        clear_output(wait=True)
+        showgrid(n,tmp,verticaux,horizontaux)
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return x, y, fait
+        
+
+def recherche_brut(m , cellules,verticaux,horizontaux):
+    countp = 0
+    axe = "H"
+    # Order of priority for each function
+    priority_orderH = ["gauche", "droite"]
+    priority_orderV = ["haut", "bas"]
+    while countp<m:
+        n = len(cellules)
+        but = np.where(cellules==-1)
+        # coordonnées de la cible
+        butx = but[0][0]
+        buty = but[1][0]
+        depart = np.where(cellules == 1)
+        # coordonnées de départ
+        x = depart[0][0]
+        y = depart[1][0]
+        xt = x
+        yt = y
+        cout = 0
+        tmp = np.copy(cellules)
+        
+        circuit = []
+        axeP = "H"
+        while (cout<m):
+            pos = []
+            if axeP == "H":
+                if priority_orderH[0] == "gauche":
+                    x, y, fait = explore_gauche(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderH.pop(0)
+                        priority_orderH.append("gauche")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                else:
+                    x, y, fait = explore_droite(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderH.pop(0)
+                        priority_orderH.append("droite")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                    #pos.append((x, y))
+                    
+                if priority_orderV[0] == "bas":
+                    x, y, fait = explore_bas(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderV.pop(0)
+                        priority_orderV.append("bas")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                    #pos.append((x, y))
+                
+                else:
+                    x, y, fait = explore_haut(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderV.pop(0)
+                        priority_orderV.append("haut")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                    #pos.append((x, y))
+            else:
+                if priority_orderV[0] == "bas":
+                    x, y, fait = explore_bas(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderV.pop(0)
+                        priority_orderV.append("bas")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                    #pos.append((x, y))
+                else:
+                    x, y, fait = explore_haut(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderV.pop(0)
+                        priority_orderV.append("haut")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                    #pos.append((x, y))
+                if priority_orderH[0] == "gauche":
+                    x, y, fait = explore_gauche(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderH.pop(0)
+                        priority_orderH.append("gauche")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                    #pos.append((x, y))
+                else:
+                    x, y, fait = explore_droite(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    xt = x
+                    yt = y
+                    if not fait:
+                        priority_orderH.pop(0)
+                        priority_orderH.append("droite")
+                    else:
+                        pos.append((x, y))
+                        cout += 1
+                    #pos.append((x, y))
+            #cout += 2
+            if (x == butx and y == buty):
+                print("Trouvé")
+                return True, cout, tmp
+            if pos in circuit:
+                print("Boucle")
+                if axe == "H":
+                    first = priority_orderH.pop(0)
+                    priority_orderH.append(first)
+                    axe = "V"
+                else:
+                    first = priority_orderV.pop(0)
+                    priority_orderV.append(first)
+                    axe = "H"
+                circuit = []
+                #return False, cout, tmp
+            circuit.append(pos)
+            
+        
+        if axe == "H":
+            first = priority_orderH.pop(0)
+            priority_orderH.append(first)
+            axe = "V"
+        else:
+            first = priority_orderV.pop(0)
+            priority_orderV.append(first)
+            axe = "H"
+        
+        countp += 1
+        if countp % 4 == 0:
+            if axeP == "H":
+                axeP = "V"
+            else:
+                axeP = "H"
+            
+    return False, cout, tmp
+    
+    
+def recherche_arborescente(m, cellules, verticaux, horizontaux):
     n = len(cellules)
     but = np.where(cellules==-1)
     # coordonnées de la cible
@@ -155,18 +410,55 @@ def recherche_brut(m , cellules,verticaux,horizontaux):
     buty = but[1][0]
     depart = np.where(cellules == 1)
     # coordonnées de départ
-    departx = depart[0][0]
-    departy = depart[1][0]
+    x = depart[0][0]
+    y = depart[1][0]
+    xt = x
+    yt = y
     cout = 0
+    tmp = np.copy(cellules)
+    circuit = []
+    axeP = "H"
     while (cout<m):
-        tmp = np.copy(cellules)
-        # Exploration gauche
-
-
-        cout+=1
-
-
-
+        pos = []
+        if axeP == "H":
+            x, y, fait = explore_gauche(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+            if not fait:
+                x, y, fait = explore_bas(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                if not fait:
+                    x, y, fait = explore_haut(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    if not fait:
+                        x, y, fait = explore_droite(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                        if not fait:
+                            return False, cout, tmp
+                        
+            pos.append((x, y))
+            xt = x
+            yt = y
+            cout += 1
+        else:
+            x, y, fait = explore_bas(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+            if not fait:
+                x, y, fait = explore_gauche(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                if not fait:
+                    x, y, fait = explore_droite(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                    if not fait:
+                        x, y, fait = explore_haut(n, x, y, xt, yt, tmp, verticaux, horizontaux, butx, buty)
+                        if not fait:
+                            return False, cout, tmp
+            pos.append((x, y))
+            xt = x
+            yt = y
+            cout += 1
+            
+        if (x == butx and y == buty):
+            print("Trouvé")
+            return True, cout, tmp
+        if pos in circuit:
+            print("Boucle")
+            axeP = "V" if axeP == "H" else "H"
+            circuit = []
+        circuit.append(pos)
+    return False, cout, tmp
 
 
 
