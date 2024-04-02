@@ -1,5 +1,7 @@
 # Questions
 
+# Partie 1
+
 ## Question 1
 
 la representation des états comporte 3 matrices :
@@ -31,3 +33,53 @@ $$\prod_{i=0}^{k-1} (n^2 - i)$$
 ## Question 4
 
 - choix : recherche en largeur
+
+
+# Partie 2
+
+## Question 1
+
+Exemple : 
+
+a :
+|  |  |  |t |
+|--|--|--|--|
+|  |  |  |  |
+|  |  |  |  |
+|r1|  |  |  |
+
+h1=2
+
+------1----> 
+
+b : 
+|r1|  |  | t|
+|--|--|--|--|
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+h1 = 1
+
+------1---->
+
+c : 
+|  |  |  | r1,t|
+|--|--|--|--|
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
+
+h1 = 0
+
+- l'heuristique est coincidente, h1(but) = 0
+- l'heuristique est monotone, h1(n,m) peut etre egale soit à :
+- le cout de chaque transition est de 1
+
+$h1(a)-h1(b)=1 <= 1$ 
+
+$h1(a)-h1(c)=2 <= 1+1$ 
+
+$h1(b)-h1(c)=1 <= 1$ 
+
+par définition elle est donc minorante
