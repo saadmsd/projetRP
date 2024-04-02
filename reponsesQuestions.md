@@ -27,3 +27,7 @@ $$\prod_{i=0}^{k-1} (n^2 - i)$$
   - 5 : gauche droite haut bas et ne rien faire
   - k : nombre de robots
   - -1: etat simmilaire a l'etat d'avant
+
+## Question 4
+
+- choix : recherche en largeur
