@@ -4,7 +4,7 @@
 
 ## Question 1
 
-la representation des états comporte 3 matrices :
+la representation des états comporte 1 matrice :
 
 - 1 matrice de taille $n*n$ representant les places des k robots
 
@@ -30,10 +30,6 @@ $$\prod_{i=0}^{k-1} (n^2 - i)$$
   - k : nombre de robots
   - -1: etat simmilaire a l'etat d'avant
 
-## Question 4
-
-- choix : recherche en largeur
-
 
 # Partie 2
 
@@ -42,9 +38,9 @@ $$\prod_{i=0}^{k-1} (n^2 - i)$$
 Exemple : 
 
 a :
-|  |  |  |t |
+|  |  |  |t |             
 |--|--|--|--|
-|  |  |  |  |
+|  |  |  |  | 
 |  |  |  |  |
 |r1|  |  |  |
 
@@ -72,9 +68,9 @@ c :
 
 h1 = 0
 
-- l'heuristique est coincidente, h1(but) = 0
-- l'heuristique est monotone, h1(n,m) peut etre egale soit à :
-- le cout de chaque transition est de 1
+l'heuristique est coincidente, h1(but) = 0
+l'heuristique est monotone, h1(n,m) peut etre egale soit à :
+le cout de chaque transition est de 1
 
 $h1(a)-h1(b)=1 <= 1$ 
 
