@@ -4,6 +4,7 @@ from matplotlib import pyplot as plt
 from IPython.display import clear_output
 from collections import deque
 import time
+import heapq
 
 def generateRandomInstances(n,k):
     if not type(n) is int or not type(k) is int:
@@ -348,3 +349,160 @@ def show_solution(n, cellules, verticaux, horizontaux, path):
 
 
 # print(recherche_opti(generateRandomInstances(8,2)[0],generateRandomInstances(8,2)[1],generateRandomInstances(8,2)[2]))
+
+
+#*******************************Partie 2*********************************
+
+#Question 9
+
+# Avec heuristique h1 on a : 
+#- 2 si le robot et la cible ne sont pas sur la meme ligne ou colonne.
+#- 1 si le robot et la cible sont sur la meme cible ou colonne.
+#- 0 si le robot et la cible sont sur la meme case.
+
+# Définition de la fonction heuristique h1
+def h1(position, cible):
+
+    ligne, col = position
+
+    ciblex = cible[0][0]
+    cibley = cible[1][0]
+
+
+    if ligne != ciblex and col != cibley: # Si le robot et la cible ne sont pas sur la même ligne ou colonne
+        return 2
+    elif ligne == ciblex and col == cibley: # Si le robot et la cible sont sur la même case
+        return 0
+    else:
+        return 1 # Si le robot et la cible sont sur la même ligne ou colonne
+
+
+# Définition de la fonction A*
+def A_star(m, cellules, verticaux, horizontaux):
+    
+    path = []
+    n = len(cellules)
+    tmp = np.copy(cellules)
+    position = np.where(cellules == 1)
+    cible = np.where(cellules == -1)
+
+    etat_dev = (0, (position[0][0], position[1][0]))
+    path.append((position[0][0], position[1][0]))
+    etat_fils = []
+    #print(f"etat_dev = {etat_dev}")
+
+    etat_ouverts = []
+    etat_fermes = []
+    etat_fermes.append(etat_dev)
+    # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils
+    x,y,fait = explore_haut(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+    etat_fils.append((1, (x, y)))
+    x,y,fait = explore_bas(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+    etat_fils.append((1, (x, y)))
+    x,y,fait = explore_gauche(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+    etat_fils.append((1, (x, y)))
+    x,y,fait = explore_droite(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+    etat_fils.append((1, (x, y)))
+    #print(f"etat_fils = {etat_fils}")
+
+    for etat,index in zip(etat_fils, range(len(etat_fils))):
+        if etat[1] == cible: # Si on a atteint la cible
+            return path.append((etat[1][0], etat[1][1])) # On termine la recherche et on retourne le chemin
+        
+        etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1])) # On ajoute le coût de l'heuristique h1
+            
+    print(f"etat_ouverts debut = {etat_ouverts}") #liste des états ouverts composés du cout f = h1+g et de la position
+    
+
+    while etat_ouverts!=[]:
+        min = etat_ouverts[0][0]
+        etat_min = etat_ouverts[0]
+        for etat in etat_ouverts:
+            for ferme in etat_fermes:
+                # On cherche le coût minimum et on vérifie que l'état n'est pas déjà fermé
+                # peut etre un probleme si le cout de l'etat est inferieur a celui de l'etat fermé si ce sont les memes
+                if etat[0] < min and ferme[1] != etat[1]: 
+                    min = etat[0]
+                    etat_min = etat
+        
+        print(f"min = {min}, etat_min = {etat_min}")
+        etat_ouverts.remove(etat_min)
+        etat_fermes.append(etat_min)
+        etat_dev = etat_min
+        etat_fils = []
+
+        x,y,fait = explore_haut(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+        etat_fils.append((etat_dev[0]+1, (x, y)))
+        x,y,fait = explore_bas(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+        etat_fils.append((etat_dev[0]+1, (x, y)))
+        x,y,fait = explore_gauche(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+        etat_fils.append((etat_dev[0]+1, (x, y)))
+        x,y,fait = explore_droite(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
+        etat_fils.append((etat_dev[0]+1, (x, y)))
+        print(f"etat_fils = {etat_fils}")
+        
+
+        for etat,index in zip(etat_fils, range(len(etat_fils))):
+            if etat[1] == cible: # Si on a atteint la cible
+                return path.append((etat[1][0], etat[1][1])) # On termine la recherche et on retourne le chemin
+            
+            etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1])) # On ajoute le coût de l'heuristique h1
+            
+        
+        
+        for etatO in etat_ouverts:
+            for etatF in etat_fermes:
+                if etatO[1] == etatF[1]:
+                    etat_ouverts.remove(etatO)
+        print(f"etat_ouverts = {etat_ouverts}")
+        print(f"etat_fermes = {etat_fermes}")
+
+    print("ici")
+    print(f"etat_fermes = {etat_fermes}")
+    return None  # Si aucun chemin n'est trouvé
+
+
+
+#*******************************Test*********************************#
+
+cellulesTest = [[0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, -1]]
+
+cellulesTest_np = np.array(cellulesTest)
+
+but = np.where(cellulesTest_np == -1)
+
+print(f"cellulesTest = {cellulesTest_np}")
+
+verticaux = [[0, 0, 1, 0, 0, 1, 0],
+[0, 0, 1, 0, 0, 0, 0],
+[0, 0, 0, 0, 0, 1, 0],
+[0, 0, 1, 0, 1, 0, 0],
+[0, 0, 1, 0, 1, 0, 0],
+[0, 0, 0, 0, 0, 1, 0],
+[1, 0, 0, 0, 0, 0, 0],
+[0, 0, 0, 1, 1, 0, 0]]
+
+horizontaux = [[0, 0, 0, 0, 0, 0, 0, 1],
+[0, 1, 0, 0, 0, 0, 1, 1],
+[0, 0, 0, 1, 1, 0, 0, 0],
+[0, 0, 0, 0, 0, 0, 0, 0],
+[1, 0, 0, 1, 1, 1, 0, 0],
+[1, 1, 0, 0, 0, 0, 0, 0],
+[0, 0, 0, 0, 0, 0, 0, 0]]
+
+verticaux_np = np.array(verticaux)
+horizontaux_np = np.array(horizontaux)
+
+print(f"verticaux = {verticaux_np}, horizontaux = {horizontaux_np}")
+
+
+print(f"A_star(10, cellulesTest_np, verticaux_np, horizontaux_np): {A_star(10, cellulesTest_np, verticaux_np, horizontaux_np)}")
+
+    
