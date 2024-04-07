@@ -378,88 +378,122 @@ def h1(position, cible):
 
 
 # Définition de la fonction A*
-def A_star(m, cellules, verticaux, horizontaux):
+def A_star(cellules, verticaux, horizontaux):
     
-    path = []
-    n = len(cellules)
-    tmp = np.copy(cellules)
-    position = np.where(cellules == 1)
-    cible = np.where(cellules == -1)
+    i=0 # Compteur pour éviter une boucle infinie
+    path = [] # Chemin à retourner
+    n = len(cellules) 
+    m = n*n # Nombre max pour pas trop d'itérations (à ajuster si besoin)
+    tmp = np.copy(cellules) 
+    position = np.where(cellules == 1) # Position de départ
+    cible = np.where(cellules == -1) # Position de la cible
 
-    etat_dev = (0, (position[0][0], position[1][0]))
-    path.append((position[0][0], position[1][0]))
-    etat_fils = []
-    #print(f"etat_dev = {etat_dev}")
+    etat_dev = (0, (position[0][0], position[1][0])) # Etat de départ qu'on developpe
+    etat_fils = [] # Liste des états fils de la forme (cout, position, posParent)
 
-    etat_ouverts = []
-    etat_fermes = []
-    etat_fermes.append(etat_dev)
+    etat_ouverts = [] # Liste des états ouverts de la forme (cout, position, posParent)
+
+    # Liste des états fermés de la forme (cout, position, posParent) 
+    # ATTENTION le premier etat_fermes est la position de départ le seul de la forme (cout, position), il ne possede pas de parent
+    etat_fermes = [] 
+    etat_fermes.append(etat_dev) # On ajoute l'état de départ à la liste des états fermés, d'ou la forme (cout, position)
+
     # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils
     x,y,fait = explore_haut(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-    etat_fils.append((1, (x, y)))
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     x,y,fait = explore_bas(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-    etat_fils.append((1, (x, y)))
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     x,y,fait = explore_gauche(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-    etat_fils.append((1, (x, y)))
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     x,y,fait = explore_droite(n, position[0][0], position[1][0], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-    etat_fils.append((1, (x, y)))
-    #print(f"etat_fils = {etat_fils}")
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
-    for etat,index in zip(etat_fils, range(len(etat_fils))):
+    for etat,index in zip(etat_fils, range(len(etat_fils))): # On ajoute les états fils à la liste des états ouverts
         if etat[1] == cible: # Si on a atteint la cible
-            return path.append((etat[1][0], etat[1][1])) # On termine la recherche et on retourne le chemin
+            path.append((position[0][0], position[1][0]))
+            path.append((cible[0][0],cible[1][0]))
+            coutG = len(path) 
+            return path, coutG  # On termine la recherche et on retourne le chemin et le cout, ici forcement 2, comme on trouve la cible dans un etat fils de l'etat de depart
         
-        etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1])) # On ajoute le coût de l'heuristique h1
+        etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1
             
-    print(f"etat_ouverts debut = {etat_ouverts}") #liste des états ouverts composés du cout f = h1+g et de la position
+    """print(f"etat_ouverts debut = {etat_ouverts}") """
     
 
-    while etat_ouverts!=[]:
-        min = etat_ouverts[0][0]
-        etat_min = etat_ouverts[0]
-        for etat in etat_ouverts:
-            for ferme in etat_fermes:
+    while etat_ouverts!=[] and i<m: # Tant qu'il y a des états ouverts et qu'on a pas dépassé le nombre max d'itérations
+
+        min = etat_ouverts[0][0] # On initialise le coût minimum
+        etat_min = etat_ouverts[0] # On initialise l'état minimum
+        for ouvert in etat_ouverts: 
+            for ferme in etat_fermes: 
                 # On cherche le coût minimum et on vérifie que l'état n'est pas déjà fermé
                 # peut etre un probleme si le cout de l'etat est inferieur a celui de l'etat fermé si ce sont les memes
-                if etat[0] < min and ferme[1] != etat[1]: 
-                    min = etat[0]
-                    etat_min = etat
+                if ouvert[0] < min and ferme[1] != ouvert[1]: 
+                    min = ouvert[0]
+                    etat_min = ouvert # On récupère l'état minimum, futur etat a developper
         
-        print(f"min = {min}, etat_min = {etat_min}")
-        etat_ouverts.remove(etat_min)
-        etat_fermes.append(etat_min)
-        etat_dev = etat_min
-        etat_fils = []
+        """print(f"min = {min}, etat_min = {etat_min}")"""
 
+        etat_ouverts.remove(etat_min) # On retire l'état minimum de la liste des états ouverts
+        etat_fermes.append(etat_min) # On ajoute l'état minimum à la liste des états fermés
+        etat_dev = etat_min # On met à jour l'état à développer
+        etat_fils = [] # On réinitialise la liste des états fils
+
+        """print(f"etat_dev = {etat_dev}")"""
+
+        # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils comme precedemment        
         x,y,fait = explore_haut(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-        etat_fils.append((etat_dev[0]+1, (x, y)))
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
         x,y,fait = explore_bas(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-        etat_fils.append((etat_dev[0]+1, (x, y)))
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
         x,y,fait = explore_gauche(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-        etat_fils.append((etat_dev[0]+1, (x, y)))
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
         x,y,fait = explore_droite(n, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
-        etat_fils.append((etat_dev[0]+1, (x, y)))
-        print(f"etat_fils = {etat_fils}")
-        
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
+        """print(f"etat_fils = {etat_fils}")"""
+
+        """print(f"etat_fermes = {etat_fermes}")"""
+        
         for etat,index in zip(etat_fils, range(len(etat_fils))):
             if etat[1] == cible: # Si on a atteint la cible
-                return path.append((etat[1][0], etat[1][1])) # On termine la recherche et on retourne le chemin
+                path.append((cible[0][0],cible[1][0])) # On ajoute la cible au path
+                path.append(etat_dev[1]) # On ajoute l'état qui developpé a trouvé la cible
+                etat_tmp = etat_dev[2] # On récupère son état parent
+                while True : # il faut reparcourir toute la liste des etats fermes pour retrouver le chemin, donc while True
+                    for etatf in etat_fermes:
+                        if etat_tmp == (position[0][0], position[1][0]): # Si on arrive à la position de départ, on sort grace au break
+                            break
+                        elif etatf[1] == etat_tmp: # sinon on cherche l'etat parent dans la liste des etats fermes
+                            path.append(etatf[1]) # on ajoute l'etat parent au path
+                            etat_tmp = etatf[2] # on récupère le nouvel etat parent
+                            # continue 
+                    else:
+                        continue # On continue la boucle while
+                    break # On sort du while grace au break precedent qui amene ici
+                    
+                path.append((position[0][0], position[1][0])) # On ajoute la position de départ en fin de liste
+                path.reverse() # On inverse le chemin
+                coutG = len(path)  # On calcule le cout du chemin
+                return path, coutG  # On termine la recherche et on retourne le chemin
             
-            etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1])) # On ajoute le coût de l'heuristique h1
+            etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1 si la cible n'est pas atteinte
             
         
         
-        for etatO in etat_ouverts:
+        for etatO in etat_ouverts: # On retire les états ouverts qui sont dans les états fermés
             for etatF in etat_fermes:
-                if etatO[1] == etatF[1]:
+                # and any(etat[1] == etatO[1] for etat in etat_ouverts) CONDITION PEUT ETRE UTILE SI CA REBUG
+                if etatO[1] == etatF[1] : 
                     etat_ouverts.remove(etatO)
-        print(f"etat_ouverts = {etat_ouverts}")
-        print(f"etat_fermes = {etat_fermes}")
+                    
+        """print(f"etat_ouverts = {etat_ouverts}")"""
 
-    print("ici")
-    print(f"etat_fermes = {etat_fermes}")
-    return None  # Si aucun chemin n'est trouvé
+        i+=1
+
+
+
+    return [], 0  # Si aucun chemin n'est trouvé
 
 
 
@@ -503,6 +537,7 @@ horizontaux_np = np.array(horizontaux)
 print(f"verticaux = {verticaux_np}, horizontaux = {horizontaux_np}")
 
 
-print(f"A_star(10, cellulesTest_np, verticaux_np, horizontaux_np): {A_star(10, cellulesTest_np, verticaux_np, horizontaux_np)}")
+print(f"chemin : {A_star(cellulesTest_np, verticaux_np, horizontaux_np)[0]}, cout : {A_star(cellulesTest_np, verticaux_np, horizontaux_np)[1]}")
+
 
     

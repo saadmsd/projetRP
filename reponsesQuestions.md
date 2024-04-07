@@ -79,3 +79,5 @@ $h1(a)-h1(c)=2 <= 1+1$
 $h1(b)-h1(c)=1 <= 1$ 
 
 par définition elle est donc minorante
+
+PROBLEME à verifier avec Saad, pdt la recherche, il faut enlever le robot de la position de depart (si on revient au depart, le robot se prend lui meme pour un mur)
