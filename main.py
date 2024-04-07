@@ -168,22 +168,22 @@ def rencontre_obstacle(n, x, y, xt, yt, cellules, murs, direction):
             return True
     return False
 
-def maj_pos(x, y, xt, yt, cellules):
+def maj_pos(r, x, y, xt, yt, cellules):
     cellules[x][y] = 0
-    cellules[xt][yt] = 1
+    cellules[xt][yt] = r
     return cellules
 
-def explore_gauche(n, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_gauche(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
     # Exploration gauche
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n, x, y, xt, yt-1, tmp, verticaux, "gauche") and not (x == butx and y == buty):
+    while not rencontre_obstacle(n, x, y, xt, yt-1, tmp, verticaux, "gauche"):
         
         xt = x
         yt = y-1
         
-        tmp = maj_pos(x, y, xt, yt, tmp)
+        tmp = maj_pos(r, x, y, xt, yt, tmp)
         if render:
             clear_output(wait=True)
             showgrid(n,tmp,verticaux,horizontaux)
@@ -194,17 +194,17 @@ def explore_gauche(n, x, y, tmp, verticaux, horizontaux, butx, buty, render=Fals
         fait = True
     return x, y, fait
 
-def explore_bas(n, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_bas(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
     # Exploration bas
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n,  x, y, xt+1, yt, tmp, horizontaux, "bas") and not (x == butx and y == buty):
+    while not rencontre_obstacle(n,  x, y, xt+1, yt, tmp, horizontaux, "bas"):
         
         xt = x+1
         yt = y
         
-        tmp = maj_pos(x, y, xt, yt, tmp)
+        tmp = maj_pos(r, x, y, xt, yt, tmp)
         if render:
             clear_output(wait=True)
             showgrid(n,tmp,verticaux,horizontaux)
@@ -215,17 +215,17 @@ def explore_bas(n, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
         fait = True
     return x, y, fait
 
-def explore_droite(n, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_droite(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
     # Exploration droite
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n,  x, y, xt, yt+1, tmp, verticaux, "droite") and not (x == butx and y == buty):
+    while not rencontre_obstacle(n,  x, y, xt, yt+1, tmp, verticaux, "droite"):
         
         xt = x
         yt = y+1
         
-        tmp = maj_pos(x, y, xt, yt, tmp)
+        tmp = maj_pos(r, x, y, xt, yt, tmp)
         if render:
             clear_output(wait=True)
             showgrid(n,tmp,verticaux,horizontaux)
@@ -236,17 +236,17 @@ def explore_droite(n, x, y, tmp, verticaux, horizontaux, butx, buty, render=Fals
         fait = True
     return x, y, fait
 
-def explore_haut(n, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_haut(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
     # Exploration haut
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n,  x, y, xt-1, yt, tmp, horizontaux, "haut") and not (x == butx and y == buty):
+    while not rencontre_obstacle(n,  x, y, xt-1, yt, tmp, horizontaux, "haut"):
         
         xt = x-1
         yt = y
         
-        tmp = maj_pos(x, y, xt, yt, tmp)
+        tmp = maj_pos(r, x, y, xt, yt, tmp)
         if render:
             clear_output(wait=True)
             showgrid(n,tmp,verticaux,horizontaux)
@@ -265,9 +265,10 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
     cellules : matrice des cellules
     verticaux : murs verticaux
     horizontaux : murs horizontaux
-    render : affichage des étapes
+    render : affichage de la solution
     """
     n = len(cellules)
+    r = 1 # robot 1 
     but = np.where(cellules==-1)
     # coordonnées de la cible
     butx = but[0][0]
@@ -298,35 +299,37 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
         tmp = np.copy(current)
         
         # Exploration gauche
-        xt, yt, fait = explore_gauche(n, x, y, tmp, verticaux, horizontaux, butx, buty)
+        xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
         if fait:
             queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
         
         tmp = np.copy(current)
         
         # Exploration bas
-        xt, yt, fait = explore_bas(n, x, y, tmp, verticaux, horizontaux, butx, buty)
+        xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
         if fait:
             queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
         
         tmp = np.copy(current)
         
         # Exploration droite
-        xt, yt, fait = explore_droite(n, x, y, tmp, verticaux, horizontaux, butx, buty)
+        xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
         if fait:
             queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
         
         tmp = np.copy(current)
         
         # Exploration haut
-        xt, yt, fait = explore_haut(n, x, y, tmp, verticaux, horizontaux, butx, buty)
+        xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
         if fait:
             queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
     
-    if render and min_cost != float('inf'): # on affiche la solution si elle existe
-        show_solution(n, cellules, verticaux, horizontaux, best_path)
+    if min_cost != float('inf'):
+        # on affiche la solution si elle existe
+        if render:
+            show_solution(n, cellules, verticaux, horizontaux, best_path)
     else:
-        print("Pas de solution trouvée")
+        print("Pas de solution trouvée pour", m, "mouvements")
     
     return min_cost, best_path
 
@@ -339,12 +342,111 @@ def show_solution(n, cellules, verticaux, horizontaux, path):
         clear_output(wait=True)
         showgrid(n,tmp,verticaux,horizontaux)
         time.sleep(0.5)
-        tmp = maj_pos(x, y, xt, yt, tmp)
+        tmp = maj_pos(1, x, y, xt, yt, tmp)
         print(x, y)
         x, y = xt, yt
     clear_output(wait=True)
     showgrid(n,tmp,verticaux,horizontaux)
     print("Solution trouvée")
 
+#Question 5
 
-# print(recherche_opti(generateRandomInstances(8,2)[0],generateRandomInstances(8,2)[1],generateRandomInstances(8,2)[2]))
+def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=False):
+    """
+    Recherche arborescente en largeur pour trouver une solution optimale
+    m : nombre de mouvements maximum
+    cellules : matrice des cellules
+    verticaux : murs verticaux
+    horizontaux : murs horizontaux
+    k : nombre de robots
+    render : affichage de la solution
+    """
+    n = len(cellules)
+    but = np.where(cellules==-1)
+    # coordonnées de la cible
+    butx = but[0][0]
+    buty = but[1][0]
+    
+    cout = 0
+    tmp = np.copy(cellules)
+    
+    queue = deque()
+    min_cost = m
+    best_path = {i: [] for i in range(1, k+1)}
+    
+    for i in range(2, k+1):
+        depart = np.where(cellules == i)
+        x = depart[0][0]
+        y = depart[1][0]
+        path = []
+        path.append((x, y))
+        queue.append((tmp, i, x, y, cout, path))
+    while queue:
+        current, r, x, y, cost, path = queue.popleft() # on récupère le premier élément de la file
+        if cost > m or cost >= min_cost: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
+            break
+        #if x == butx and y == buty: # on a atteint la cible
+            continue
+        if np.isin(-1, current): # on verifie si la cible n'est pas bloquée par un robot
+            tmp = np.copy(current)
+            cost_bleu, path_bleu = recherche_arborescente(m-cost, tmp, verticaux, horizontaux, render=False)
+            cost_all = cost + cost_bleu
+            if cost_all < min_cost:
+                best_path[r] = path
+                min_cost = cost_all
+                best_path[1] = path_bleu
+        
+        tmp = np.copy(current)
+        
+        # Exploration gauche
+        xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
+        if fait:
+            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
+        
+        tmp = np.copy(current)
+        
+        # Exploration bas
+        xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
+        if fait:
+            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
+            
+        tmp = np.copy(current)
+        
+        # Exploration droite
+        xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
+        if fait:
+            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
+            
+        tmp = np.copy(current)
+        
+        # Exploration haut
+        xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux, butx, buty)
+        if fait:
+            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
+            
+    if min_cost < m:
+        # on affiche la solution si elle existe
+        if render:
+            show_solution_multi(n, cellules, verticaux, horizontaux, k, best_path)
+    else:
+        print("Pas de solution inférieure à", m, "mouvements")
+        
+    return min_cost, best_path
+
+def show_solution_multi(n, cellules, verticaux, horizontaux, k, path):
+    """ Affiche graphiquement la solution trouvée
+    """
+    tmp = np.copy(cellules)
+    for r in range(k, 0, -1):
+        if path[r]:
+            x, y = path[r][0]
+            for xt, yt in path[r][1:]:
+                clear_output(wait=True)
+                showgrid(n,tmp,verticaux,horizontaux)
+                time.sleep(0.5)
+                tmp = maj_pos(r, x, y, xt, yt, tmp)
+                print(x, y)
+                x, y = xt, yt
+            clear_output(wait=True)
+            showgrid(n,tmp,verticaux,horizontaux)
+            print("Solution trouvée pour le robot", r)
