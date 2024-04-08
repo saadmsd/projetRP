@@ -174,20 +174,20 @@ def maj_pos(r, x, y, xt, yt, cellules):
     cellules[xt][yt] = r
     return cellules
 
-def explore_gauche(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_gauche(n, r, x, y, cellules, verticaux, horizontaux, render=False):
     # Exploration gauche
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n, x, y, xt, yt-1, tmp, verticaux, "gauche"):
+    while not rencontre_obstacle(n, x, y, xt, yt-1, cellules, verticaux, "gauche"):
         
         xt = x
         yt = y-1
         
-        tmp = maj_pos(r, x, y, xt, yt, tmp)
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
         if render:
             clear_output(wait=True)
-            showgrid(n,tmp,verticaux,horizontaux)
+            showgrid(n,cellules,verticaux,horizontaux)
             print("gauche")
         x = xt
         y = yt
@@ -195,20 +195,20 @@ def explore_gauche(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=F
         fait = True
     return x, y, fait
 
-def explore_bas(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_bas(n, r, x, y, cellules, verticaux, horizontaux, render=False):
     # Exploration bas
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n,  x, y, xt+1, yt, tmp, horizontaux, "bas"):
+    while not rencontre_obstacle(n,  x, y, xt+1, yt, cellules, horizontaux, "bas"):
         
         xt = x+1
         yt = y
         
-        tmp = maj_pos(r, x, y, xt, yt, tmp)
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
         if render:
             clear_output(wait=True)
-            showgrid(n,tmp,verticaux,horizontaux)
+            showgrid(n,cellules,verticaux,horizontaux)
             print("bas")
         x = xt
         y = yt
@@ -216,20 +216,20 @@ def explore_bas(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=Fals
         fait = True
     return x, y, fait
 
-def explore_droite(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_droite(n, r, x, y, cellules, verticaux, horizontaux, render=False):
     # Exploration droite
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n,  x, y, xt, yt+1, tmp, verticaux, "droite"):
+    while not rencontre_obstacle(n,  x, y, xt, yt+1, cellules, verticaux, "droite"):
         
         xt = x
         yt = y+1
         
-        tmp = maj_pos(r, x, y, xt, yt, tmp)
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
         if render:
             clear_output(wait=True)
-            showgrid(n,tmp,verticaux,horizontaux)
+            showgrid(n,cellules,verticaux,horizontaux)
             print("droite")
         x = xt
         y = yt
@@ -237,20 +237,20 @@ def explore_droite(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=F
         fait = True
     return x, y, fait
 
-def explore_haut(n, r, x, y, tmp, verticaux, horizontaux, butx, buty, render=False):
+def explore_haut(n, r, x, y, cellules, verticaux, horizontaux, render=False):
     # Exploration haut
     fait = False
     xt = x
     yt = y
-    while not rencontre_obstacle(n,  x, y, xt-1, yt, tmp, horizontaux, "haut"):
+    while not rencontre_obstacle(n,  x, y, xt-1, yt, cellules, horizontaux, "haut"):
         
         xt = x-1
         yt = y
         
-        tmp = maj_pos(r, x, y, xt, yt, tmp)
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
         if render:
             clear_output(wait=True)
-            showgrid(n,tmp,verticaux,horizontaux)
+            showgrid(n,cellules,verticaux,horizontaux)
             print("haut")
         x = xt
         y = yt
