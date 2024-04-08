@@ -484,7 +484,7 @@ def A_star(cellules, verticaux, horizontaux):
     i=0 # Compteur pour éviter une boucle infinie
     path = [] # Chemin à retourner
     n = len(cellules) 
-    m = n*n # Nombre max pour pas trop d'itérations (à ajuster si besoin)
+    m = (n*n)/3 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
     tmp = np.copy(cellules) 
     position = np.where(cellules == 1) # Position de départ
     cible = np.where(cellules == -1) # Position de la cible
@@ -514,7 +514,7 @@ def A_star(cellules, verticaux, horizontaux):
         if etat[1] == cible: # Si on a atteint la cible
             path.append((position[0][0], position[1][0]))
             path.append((cible[0][0],cible[1][0]))
-            coutG = len(path) 
+            coutG = len(path)-1
             return path, coutG  # On termine la recherche et on retourne le chemin et le cout, ici forcement 2, comme on trouve la cible dans un etat fils de l'etat de depart
         
         etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1
@@ -533,7 +533,7 @@ def A_star(cellules, verticaux, horizontaux):
                 if ouvert[0] < min and ferme[1] != ouvert[1]: 
                     min = ouvert[0]
                     etat_min = ouvert # On récupère l'état minimum, futur etat a developper
-        
+
         """print(f"min = {min}, etat_min = {etat_min}")"""
 
         etat_ouverts.remove(etat_min) # On retire l'état minimum de la liste des états ouverts
@@ -553,9 +553,9 @@ def A_star(cellules, verticaux, horizontaux):
         x,y,fait = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux, cible[0][0], cible[1][0])
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
-        """print(f"etat_fils = {etat_fils}")"""
+        """print(f"etat_fils = {etat_fils}")
 
-        """print(f"etat_fermes = {etat_fermes}")"""
+        print(f"etat_fermes = {etat_fermes}")"""
         
         for etat,index in zip(etat_fils, range(len(etat_fils))):
             if etat[1] == cible: # Si on a atteint la cible
@@ -565,6 +565,7 @@ def A_star(cellules, verticaux, horizontaux):
                 while True : # il faut reparcourir toute la liste des etats fermes pour retrouver le chemin, donc while True
                     for etatf in etat_fermes:
                         if etat_tmp == (position[0][0], position[1][0]): # Si on arrive à la position de départ, on sort grace au break
+                            print(f"i = {i}")
                             break
                         elif etatf[1] == etat_tmp: # sinon on cherche l'etat parent dans la liste des etats fermes
                             path.append(etatf[1]) # on ajoute l'etat parent au path
@@ -576,7 +577,7 @@ def A_star(cellules, verticaux, horizontaux):
                     
                 path.append((position[0][0], position[1][0])) # On ajoute la position de départ en fin de liste
                 path.reverse() # On inverse le chemin
-                coutG = len(path)  # On calcule le cout du chemin
+                coutG = len(path)-1  # On calcule le cout du chemin
                 return path, coutG  # On termine la recherche et on retourne le chemin
             
             etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1 si la cible n'est pas atteinte
@@ -585,14 +586,74 @@ def A_star(cellules, verticaux, horizontaux):
         
         for etatO in etat_ouverts: # On retire les états ouverts qui sont dans les états fermés
             for etatF in etat_fermes:
-                # and any(etat[1] == etatO[1] for etat in etat_ouverts) CONDITION PEUT ETRE UTILE SI CA REBUG
-                if etatO[1] == etatF[1] : 
+                if etatO[1] == etatF[1] and any(etat[1] == etatO[1] for etat in etat_ouverts) and etatO in etat_ouverts:
                     etat_ouverts.remove(etatO)
+                    
                     
         """print(f"etat_ouverts = {etat_ouverts}")"""
 
         i+=1
+        
 
-
+    print(f"i = {i}")
 
     return [], 0  # Si aucun chemin n'est trouvé
+
+
+# #*******************************Test*********************************#
+
+# cellulesTest = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, -1, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+
+# cellulesTest_np = np.array(cellulesTest)
+
+# but = np.where(cellulesTest_np == -1)
+
+# print(f"cellulesTest = {cellulesTest_np}")
+
+# verticaux = [[0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0],
+#             [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+#             [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#             [1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1],
+#             [0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0],
+#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#             [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+#             [0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+#             [1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0]]
+
+# horizontaux = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+#                 [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1],
+#                 [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+#                 [1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1],
+#                 [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+#                 [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+#                 [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+
+# verticaux_np = np.array(verticaux)
+# horizontaux_np = np.array(horizontaux)
+
+
+
+# print(f"verticaux = {verticaux_np}, horizontaux = {horizontaux_np}")
+
+
+# print(f"chemin : {A_star(cellulesTest_np, verticaux_np, horizontaux_np)[0]}, cout : {A_star(cellulesTest_np, verticaux_np, horizontaux_np)[1]}")
+
+# showgrid(12,cellulesTest_np,verticaux_np,horizontaux_np)
