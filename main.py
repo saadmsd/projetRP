@@ -485,7 +485,7 @@ def A_star(cellules, verticaux, horizontaux):
     path = [] # Chemin à retourner
     n = len(cellules) 
     m = (n*n)/3 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
-    tmp = np.copy(cellules) 
+    copCellules = np.copy(cellules) 
     position = np.where(cellules == 1) # Position de départ
     cible = np.where(cellules == -1) # Position de la cible
     r = 1 # Robot 1
@@ -501,16 +501,16 @@ def A_star(cellules, verticaux, horizontaux):
     etat_fermes.append(etat_dev) # On ajoute l'état de départ à la liste des états fermés, d'ou la forme (cout, position)
 
     # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils
-    x,y,fait = explore_haut(n, r, position[0][0], position[1][0], tmp, verticaux, horizontaux)
+    x,y,fait = explore_haut(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
-    tmp = np.copy(cellules)
-    x,y,fait = explore_bas(n, r, position[0][0], position[1][0], tmp, verticaux, horizontaux)
+    copCellules = np.copy(cellules)
+    x,y,fait = explore_bas(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
-    tmp = np.copy(cellules)
-    x,y,fait = explore_gauche(n, r, position[0][0], position[1][0], tmp, verticaux, horizontaux)
+    copCellules = np.copy(cellules)
+    x,y,fait = explore_gauche(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
-    tmp = np.copy(cellules)
-    x,y,fait = explore_droite(n, r, position[0][0], position[1][0], tmp, verticaux, horizontaux)
+    copCellules = np.copy(cellules)
+    x,y,fait = explore_droite(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
     for etat,index in zip(etat_fils, range(len(etat_fils))): # On ajoute les états fils à la liste des états ouverts
@@ -545,18 +545,18 @@ def A_star(cellules, verticaux, horizontaux):
         etat_fils = [] # On réinitialise la liste des états fils
 
         """print(f"etat_dev = {etat_dev}")"""
-        tmp = np.copy(cellules)
+        copCellules = np.copy(cellules)
         # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils comme precedemment        
-        x,y,fait = explore_haut(n, r, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux)
+        x,y,fait = explore_haut(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
-        tmp = np.copy(cellules)
-        x,y,fait = explore_bas(n, r, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux)
+        copCellules = np.copy(cellules)
+        x,y,fait = explore_bas(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
-        tmp = np.copy(cellules)
-        x,y,fait = explore_gauche(n, r, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux)
+        copCellules = np.copy(cellules)
+        x,y,fait = explore_gauche(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
-        tmp = np.copy(cellules)
-        x,y,fait = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], tmp, verticaux, horizontaux)
+        copCellules = np.copy(cellules)
+        x,y,fait = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
         """print(f"etat_fils = {etat_fils}")
