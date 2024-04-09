@@ -515,16 +515,16 @@ def A_star(cellules, verticaux, horizontaux):
 
     # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils
     x,y,fait = explore_haut(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     copCellules = np.copy(cellules)
     x,y,fait = explore_bas(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     copCellules = np.copy(cellules)
     x,y,fait = explore_gauche(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     copCellules = np.copy(cellules)
     x,y,fait = explore_droite(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
     for etat,index in zip(etat_fils, range(len(etat_fils))): # On ajoute les états fils à la liste des états ouverts
         if etat[1] == cible: # Si on a atteint la cible
@@ -533,7 +533,7 @@ def A_star(cellules, verticaux, horizontaux):
             coutG = len(path)-1
             return path, coutG  # On termine la recherche et on retourne le chemin et le cout, ici forcement 2, comme on trouve la cible dans un etat fils de l'etat de depart
         
-        etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2], etat[3])) # On ajoute le coût de l'heuristique h1
+        etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1
             
     """print(f"etat_ouverts debut = {etat_ouverts}") """
     
@@ -548,7 +548,7 @@ def A_star(cellules, verticaux, horizontaux):
                 # peut etre un probleme si le cout de l'etat est inferieur a celui de l'etat fermé si ce sont les memes
                 if ouvert[0] < min and ferme[1] != ouvert[1]: 
                     min = ouvert[0]
-                    etat_min = ouvert # On récupère l'état minimum, futur etat a developper
+                    etat_min = ouvert # On récupère l'état minimum, futur etat à developper
 
         """print(f"min = {min}, etat_min = {etat_min}")"""
 
@@ -558,21 +558,21 @@ def A_star(cellules, verticaux, horizontaux):
         etat_fils = [] # On réinitialise la liste des états fils
 
         copCellules = majCellules(cellules, etat_dev)
-        curr_cellules = etat_dev[3] # On récupère les cellules de l'état à développer
+
         """print(f"etat_dev = {etat_dev}")"""
-        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
+        copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils comme precedemment        
         x,y,fait = explore_haut(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
-        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
+        copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         x,y,fait = explore_bas(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
-        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
+        copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         x,y,fait = explore_gauche(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
-        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
+        copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         x,y,fait = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
         """print(f"etat_fils = {etat_fils}")
 
@@ -601,19 +601,14 @@ def A_star(cellules, verticaux, horizontaux):
                 coutG = len(path)-1  # On calcule le cout du chemin
                 return path, coutG  # On termine la recherche et on retourne le chemin
             
-            etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2], etat[3])) # On ajoute le coût de l'heuristique h1 si la cible n'est pas atteinte
+            etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1 si la cible n'est pas atteinte
             
         
-        etats_a_retirer = [] # Liste des états à retirer de la liste des états ouverts
+        
         for etatO in etat_ouverts: # On retire les états ouverts qui sont dans les états fermés
             for etatF in etat_fermes:
-                if etatO[1] == etatF[1]:
-                    etats_a_retirer.append(etatO)
-                    break
-        
-        for etatR in etats_a_retirer: # On retire les états de la liste des états ouverts
-            etat_ouverts.remove(etatR)
-        
+                if etatO[1] == etatF[1] and any(etat[1] == etatO[1] for etat in etat_ouverts) and etatO in etat_ouverts:
+                    etat_ouverts.remove(etatO)
                     
                     
         """print(f"etat_ouverts = {etat_ouverts}")"""
@@ -626,7 +621,331 @@ def A_star(cellules, verticaux, horizontaux):
     return [], 0  # Si aucun chemin n'est trouvé
 
 
-#*******************************Test*********************************#
+def explore_gaucheH2(n, r, x, y, cellules, verticaux, horizontaux, evalH2,i, render=False):
+    # Exploration gauche
+    fait = False
+    xt = x
+    yt = y
+    evalH2tmp = np.copy(evalH2)
+    while not rencontre_obstacle(n, x, y, xt, yt-1, cellules, verticaux, "gauche"):
+        
+        xt = x
+        yt = y-1
+
+        if evalH2tmp[xt][yt]==0:
+            evalH2tmp[xt][yt]=1+i
+        
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
+        if render:
+            clear_output(wait=True)
+            showgrid(n,cellules,verticaux,horizontaux)
+            print("gauche")
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return evalH2tmp
+
+
+def explore_basH2(n, r, x, y, cellules, verticaux, horizontaux, evalH2,i, render=False):
+    # Exploration bas
+    fait = False
+    xt = x
+    yt = y
+    evalH2tmp = np.copy(evalH2)
+    while not rencontre_obstacle(n,  x, y, xt+1, yt, cellules, horizontaux, "bas"):
+        
+        xt = x+1
+        yt = y
+
+        if evalH2tmp[xt][yt]==0:
+            evalH2tmp[xt][yt]=1+i
+        
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
+        if render:
+            clear_output(wait=True)
+            showgrid(n,cellules,verticaux,horizontaux)
+            print("bas")
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return evalH2tmp
+
+
+def explore_droiteH2(n, r, x, y, cellules, verticaux, horizontaux, evalH2, i , render=False):
+    # Exploration droite
+    fait = False
+    xt = x
+    yt = y
+    evalH2tmp = np.copy(evalH2)
+    while not rencontre_obstacle(n, x, y, xt, yt+1, cellules, verticaux, "droite"):
+        
+        xt = x
+        yt = y+1
+
+        if evalH2tmp[xt][yt]==0:
+            evalH2tmp[xt][yt]=1+i
+        
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
+        if render:
+            clear_output(wait=True)
+            showgrid(n,cellules,verticaux,horizontaux)
+            print("droite")
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return evalH2tmp
+
+
+def explore_hautH2(n, r, x, y, cellules, verticaux, horizontaux, evalH2, i, render=False):
+    # Exploration haut
+    fait = False
+    xt = x
+    yt = y
+    evalH2tmp = np.copy(evalH2)
+    while not rencontre_obstacle(n,  x, y, xt-1, yt, cellules, horizontaux, "haut"):
+        
+        xt = x-1
+        yt = y
+
+        if evalH2tmp[xt][yt]==0:
+            evalH2tmp[xt][yt]=1+i
+        
+        cellules = maj_pos(r, x, y, xt, yt, cellules)
+        if render:
+            clear_output(wait=True)
+            showgrid(n,cellules,verticaux,horizontaux)
+            print("haut")
+        x = xt
+        y = yt
+        #print(x, y)
+        fait = True
+    return evalH2tmp
+
+
+
+def evaluation_H2(cellules, verticaux, horizontaux):
+    """
+    Evaluation de l'heuristique h2 pour toute la carte de cellules
+    """
+
+
+    evalH2 = np.zeros((len(cellules), len(cellules)))
+    position = np.where(cellules == 1) # Position de départ
+    copCellules = np.copy(cellules)
+    n = len(cellules)
+    r = 1 # Robot 1
+
+    i = 0 # pour incrementer l'evaluation de h2 
+
+    evalH2 = explore_hautH2(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux, evalH2, i)
+    evalH2 = explore_basH2(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux, evalH2, i)
+    evalH2 = explore_gaucheH2(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux, evalH2, i)
+    evalH2 = explore_droiteH2(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux, evalH2, i)
+
+    while i<10:
+        i+=1
+
+        dev = np.where(evalH2 == i)
+
+        for pos_x, pos_y in zip(dev[0], dev[1]):
+            evalH2 = explore_hautH2(n, r, pos_x, pos_y, copCellules, verticaux, horizontaux, evalH2, i)
+            evalH2 = explore_basH2(n, r, pos_x, pos_y, copCellules, verticaux, horizontaux, evalH2, i)
+            evalH2 = explore_gaucheH2(n, r, pos_x, pos_y, copCellules, verticaux, horizontaux, evalH2, i)
+            evalH2 = explore_droiteH2(n, r, pos_x, pos_y, copCellules, verticaux, horizontaux, evalH2, i)
+            
+
+    evalH2[position[0][0]][position[1][0]] = 0
+    
+
+    return evalH2
+
+
+def obstacle_H2(xy1, xy2, verticaux, horizontaux):
+    """
+    Vérifie s'il n'y a pas de murs entre deux positions.
+    """
+
+    x1, y1 = xy1
+    x2, y2 = xy2
+
+    # pour que le for fonctionne dans les deux sens
+    y_min = min(y1, y2)
+    y_max = max(y1, y2)
+
+    # pour que le for fonctionne dans les deux sens
+    x_min = min(x1, x2)
+    x_max = max(x1, x2)
+
+    # Vérification de la direction du déplacement
+    if x1 == x2:  # Déplacement horizontal
+        for m in range(y_min,y_max):
+            if verticaux[x1][m] == 1: # si on trouve un mur vertical
+                return True
+            
+    elif y1 == y2:  # Déplacement vertical
+        for m in range(x_min,x_max):
+            if horizontaux[m][x1] == 1: # si on trouve un mur horizontal
+                return True
+    elif x1 != x2 and y1 != y2: # Si les positions ne sont pas alignées horizontalement ou verticalement
+        return True
+    
+    return False
+
+
+
+def A_star_h2(cellules, verticaux, horizontaux):
+    """
+    Algorithme A* avec l'heuristique h2
+    """
+
+    evalH2 = evaluation_H2(cellules, verticaux, horizontaux)
+    cible = np.where(cellules == -1)
+    position = np.where(cellules == 1)
+    n = len(cellules)
+    r = 1
+    i = 0
+    ite = 0
+    etat_fils = []
+    etat_ouverts = []
+    etat_fermes = []
+    path = []
+    evalCible = int(evalH2[cible[0][0]][cible[1][0]])
+
+    """print(f"evalCible = {evalCible}") """
+
+    etat_dev = (0, (position[0][0], position[1][0])) # Etat de départ qu'on developpe
+    etat_fermes.append(etat_dev) # On ajoute l'état de départ à la liste des états fermés, d'ou la forme (cout, position)
+
+    fils = np.where(evalH2 == (etat_dev[0]+1))
+
+    for pos_x, pos_y in zip(fils[0], fils[1]):
+        if cible[0][0] == pos_x and cible[1][0] == pos_y:
+            path.append((position[0][0], position[1][0]))
+            path.append((cible[0][0],cible[1][0]))
+            print(f"i = {i}")
+            return path, evalCible
+        if evalH2[pos_x][pos_y] == 1:
+            etat_fils.append((1,(pos_x, pos_y), (position[0][0], position[1][0])))
+            etat_ouverts.append((1,(pos_x, pos_y), (position[0][0], position[1][0])))
+        
+
+    """print(f"etat_fils = {etat_fils}")"""
+
+
+    while etat_ouverts!=[]:
+
+        i+=1
+        
+        min = etat_ouverts[0][0] # On initialise le coût minimum
+        etat_min = etat_ouverts[0] # On initialise l'état minimum
+        for ouvert in etat_ouverts: 
+            for ferme in etat_fermes: 
+                # On cherche le coût minimum et on vérifie que l'état n'est pas déjà fermé
+                # peut etre un probleme si le cout de l'etat est inferieur a celui de l'etat fermé si ce sont les memes
+                if ouvert[0] < min and ferme[1] != ouvert[1]: 
+                    min = ouvert[0]
+                    etat_min = ouvert # On récupère l'état minimum, futur etat à developper
+
+
+        etat_ouverts.remove(etat_min) 
+        etat_fermes.append(etat_min)
+        etat_dev = etat_min
+        etat_fils = []
+
+        fils = np.where(evalH2 == etat_dev[0]+1)
+
+        """print(f"etat_dev = {etat_dev}")"""
+
+        for pos_x, pos_y in zip(fils[0], fils[1]):
+            # on verifie toujours qu'il n'y a pas d'obstacle entre la cible et l'etat qu'on developpe
+            if cible[0][0] == pos_x and cible[1][0] == pos_y and not(obstacle_H2(etat_dev[1], (pos_x, pos_y), verticaux, horizontaux)): 
+                path.append((cible[0][0],cible[1][0])) # On ajoute la cible au path
+                path.append(etat_dev[1]) # On ajoute l'état qui, developpé, a trouvé la cible
+                etat_tmp = etat_dev[2] # On récupère son état parent
+                while True : # il faut reparcourir toute la liste des etats fermes pour retrouver le chemin, donc while True
+                    for etatf in etat_fermes:
+                        if etat_tmp == (position[0][0], position[1][0]): # Si on arrive à la position de départ, on sort grace au break
+                            print(f"i = {i}")
+                            break
+                        elif etatf[1] == etat_tmp: # sinon on cherche l'etat parent dans la liste des etats fermes
+                            path.append(etatf[1]) # on ajoute l'etat parent au path
+                            etat_tmp = etatf[2] # on récupère le nouvel etat parent
+                            # continue 
+                    else:
+                        continue # On continue la boucle while
+                    break # On sort du while grace au break precedent qui amene ici
+        
+                path.append((position[0][0], position[1][0])) # On ajoute la position de départ en fin de liste
+                path.reverse() # On inverse le chemin
+
+                return path, evalCible  # On termine la recherche et on retourne le chemin
+            
+            if not(obstacle_H2(etat_dev[1], (pos_x, pos_y), verticaux, horizontaux)):
+                etat_fils.append((etat_dev[0]+1,(pos_x, pos_y), (etat_dev[1][0], etat_dev[1][1])))
+                etat_ouverts.append((etat_dev[0]+1,(pos_x, pos_y), (etat_dev[1][0], etat_dev[1][1])))
+         
+        for etatO in etat_ouverts: # On retire les états ouverts qui sont dans les états fermés
+            for etatF in etat_fermes:
+                if etatO[1] == etatF[1] and any(etat[1] == etatO[1] for etat in etat_ouverts) and etatO in etat_ouverts:
+                    etat_ouverts.remove(etatO)
+
+        """print(f"i = {i}")
+        
+        print(f"etat_fils = {etat_fils}")
+        print(f"etat_ouverts = {etat_ouverts}")
+        print(f"etat_fermes = {etat_fermes}")"""
+
+
+    raise Exception("probleme de cible, elle est surement bloquée par un mur, verifier la map ")
+
+
+#*******************************TestH2*********************************#
+
+# cellulesTestH2 = [[0, 0, 0, 0, 0, 0, 0, 0],
+#                   [0, -1, 0, 0, 0, 0, 0, 0],
+#                   [0, 0, 0, 0, 0, 0, 0, 0],
+#                   [0, 0, 0, 0, 0, 0, 0, 0],
+#                   [0, 0, 0, 0, 0, 0, 0, 0],
+#                   [0, 0, 0, 0, 0, 0, 0, 0],
+#                   [1, 0, 0, 0, 0, 0, 0, 0],
+#                   [0, 0, 0, 0, 0, 0, 0, 0]]
+
+# horizontauxH2 = [[0, 0, 0, 0, 0, 0, 1, 0],
+#                   [0, 1, 0, 0, 0, 0, 0, 0],
+#                   [1, 0, 0, 0, 0, 0, 0, 0],
+#                   [0, 0, 0, 0, 0, 0, 0, 1],
+#                   [1, 0, 0, 0, 0, 1, 0, 0],
+#                   [0, 0, 0, 0, 0, 0, 0, 1],
+#                   [0, 0, 1, 0, 0, 0, 0, 0]]
+
+# verticauxH2 = [[0, 1, 0, 0, 1, 0, 0],
+#                 [0, 1, 0, 0, 0, 1, 0],
+#                 [0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 1, 0, 0],
+#                 [0, 0, 1, 0, 0, 0, 0],
+#                 [0, 1, 0, 0, 1, 0, 0]]
+
+
+# cellulesTestH2_np = np.array(cellulesTestH2)
+# verticauxH2_np = np.array(verticauxH2)
+# horizontauxH2_np = np.array(horizontauxH2)
+
+
+# res = evaluation_H2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+
+# print(f"res = {res}")
+
+# path , cout = A_star_h2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+
+# print(f"path = {path}, cout = {cout}")
+
+
+#*******************************TestH1*********************************#
 
 # cellulesTest = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
