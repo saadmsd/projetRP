@@ -477,6 +477,19 @@ def h1(position, cible):
     else:
         return 1 # Si le robot et la cible sont sur la même ligne ou colonne
 
+def majCellules(cellules, etat_dev):
+    """ Met à jour les cellules en fonction de l'état développé, utile pour bien prendre en compte que le robot 1 a bougé"""
+    cellulesTmp = cellules.copy()
+    coord1 = np.where(cellules == 1) # Position du robot 1
+    coord1_x, coord1_y = (coord1[0][0], coord1[1][0]) # Coordonnées du robot 1
+
+    coord_x, coord_y = etat_dev[1] # Coordonnées de l'état développé
+    
+    cellulesTmp[coord1_x][coord1_y] = 0 # on met l'ancien emplacement du robot à 0 sur la carte
+    cellulesTmp[coord_x][coord_y] = 1 # on met le nouvel emplacement du robot à 1 sur la carte
+
+    return cellulesTmp
+
 
 # Définition de la fonction A*
 def A_star(cellules, verticaux, horizontaux):
@@ -484,7 +497,7 @@ def A_star(cellules, verticaux, horizontaux):
     i=0 # Compteur pour éviter une boucle infinie
     path = [] # Chemin à retourner
     n = len(cellules) 
-    m = (n*n)/3 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
+    m = (n*n)/2 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
     copCellules = np.copy(cellules) 
     position = np.where(cellules == 1) # Position de départ
     cible = np.where(cellules == -1) # Position de la cible
@@ -543,19 +556,21 @@ def A_star(cellules, verticaux, horizontaux):
         etat_fermes.append(etat_min) # On ajoute l'état minimum à la liste des états fermés
         etat_dev = etat_min # On met à jour l'état à développer
         etat_fils = [] # On réinitialise la liste des états fils
+
+        copCellules = majCellules(cellules, etat_dev)
         curr_cellules = etat_dev[3] # On récupère les cellules de l'état à développer
         """print(f"etat_dev = {etat_dev}")"""
-        copCellules = np.copy(curr_cellules)
+        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils comme precedemment        
         x,y,fait = explore_haut(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
-        copCellules = np.copy(curr_cellules)
+        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         x,y,fait = explore_bas(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
-        copCellules = np.copy(curr_cellules)
+        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         x,y,fait = explore_gauche(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
-        copCellules = np.copy(curr_cellules)
+        copCellules = majCellules(curr_cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         x,y,fait = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
 
@@ -611,7 +626,7 @@ def A_star(cellules, verticaux, horizontaux):
     return [], 0  # Si aucun chemin n'est trouvé
 
 
-# #*******************************Test*********************************#
+#*******************************Test*********************************#
 
 # cellulesTest = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
