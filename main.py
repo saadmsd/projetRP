@@ -502,16 +502,16 @@ def A_star(cellules, verticaux, horizontaux):
 
     # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils
     x,y,fait = explore_haut(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
     copCellules = np.copy(cellules)
     x,y,fait = explore_bas(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
     copCellules = np.copy(cellules)
     x,y,fait = explore_gauche(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
     copCellules = np.copy(cellules)
     x,y,fait = explore_droite(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
-    etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
+    etat_fils.append((1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
 
     for etat,index in zip(etat_fils, range(len(etat_fils))): # On ajoute les états fils à la liste des états ouverts
         if etat[1] == cible: # Si on a atteint la cible
@@ -520,7 +520,7 @@ def A_star(cellules, verticaux, horizontaux):
             coutG = len(path)-1
             return path, coutG  # On termine la recherche et on retourne le chemin et le cout, ici forcement 2, comme on trouve la cible dans un etat fils de l'etat de depart
         
-        etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1
+        etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2], etat[3])) # On ajoute le coût de l'heuristique h1
             
     """print(f"etat_ouverts debut = {etat_ouverts}") """
     
@@ -543,21 +543,21 @@ def A_star(cellules, verticaux, horizontaux):
         etat_fermes.append(etat_min) # On ajoute l'état minimum à la liste des états fermés
         etat_dev = etat_min # On met à jour l'état à développer
         etat_fils = [] # On réinitialise la liste des états fils
-
+        curr_cellules = etat_dev[3] # On récupère les cellules de l'état à développer
         """print(f"etat_dev = {etat_dev}")"""
-        copCellules = np.copy(cellules)
+        copCellules = np.copy(curr_cellules)
         # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils comme precedemment        
         x,y,fait = explore_haut(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
-        copCellules = np.copy(cellules)
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+        copCellules = np.copy(curr_cellules)
         x,y,fait = explore_bas(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
-        copCellules = np.copy(cellules)
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+        copCellules = np.copy(curr_cellules)
         x,y,fait = explore_gauche(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
-        copCellules = np.copy(cellules)
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
+        copCellules = np.copy(curr_cellules)
         x,y,fait = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
-        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
+        etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1], copCellules)) # On ajoute l'état parent
 
         """print(f"etat_fils = {etat_fils}")
 
@@ -586,14 +586,19 @@ def A_star(cellules, verticaux, horizontaux):
                 coutG = len(path)-1  # On calcule le cout du chemin
                 return path, coutG  # On termine la recherche et on retourne le chemin
             
-            etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2])) # On ajoute le coût de l'heuristique h1 si la cible n'est pas atteinte
+            etat_ouverts.append((etat[0]+h1(etat[1], cible), etat[1], etat[2], etat[3])) # On ajoute le coût de l'heuristique h1 si la cible n'est pas atteinte
             
         
-        
+        etats_a_retirer = [] # Liste des états à retirer de la liste des états ouverts
         for etatO in etat_ouverts: # On retire les états ouverts qui sont dans les états fermés
             for etatF in etat_fermes:
-                if etatO[1] == etatF[1] and any(etat[1] == etatO[1] for etat in etat_ouverts) and etatO in etat_ouverts:
-                    etat_ouverts.remove(etatO)
+                if etatO[1] == etatF[1]:
+                    etats_a_retirer.append(etatO)
+                    break
+        
+        for etatR in etats_a_retirer: # On retire les états de la liste des états ouverts
+            etat_ouverts.remove(etatR)
+        
                     
                     
         """print(f"etat_ouverts = {etat_ouverts}")"""
