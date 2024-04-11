@@ -362,6 +362,9 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
     k : nombre de robots
     render : affichage de la solution
     """
+    born_sup, path = recherche_arborescente(m, cellules, verticaux, horizontaux, render=False)
+    if born_sup != float('inf'):
+        m = born_sup
     n = len(cellules)
     but = np.where(cellules==-1)
     # coordonnées de la cible
@@ -373,7 +376,8 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
     
     queue = deque()
     min_cost = m
-    best_path = {i: [] for i in range(1, k+1)}
+    best_path = {i : [] for i in range(1, k+1)}
+    best_path[1] = path
     
     for i in range(2, k+1):
         depart = np.where(cellules == i)
@@ -425,13 +429,12 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
         if fait:
             queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
             
-    if min_cost < m:
-        # on affiche la solution si elle existe
-        if render:
-            show_solution_multi(n, cellules, verticaux, horizontaux, k, best_path)
-    else:
+    if min_cost >= m:
         print("Pas de solution inférieure à", m, "mouvements")
-        
+    # on affiche la solution si elle existe
+    if render:
+        show_solution_multi(n, cellules, verticaux, horizontaux, k, best_path)
+    
     return min_cost, best_path
 
 def show_solution_multi(n, cellules, verticaux, horizontaux, k, path):
