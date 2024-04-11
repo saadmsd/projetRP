@@ -376,7 +376,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
     
     queue = deque()
     min_cost = m
-    best_path = {i : [] for i in range(1, k+1)}
+    best_path = {}
     best_path[1] = path
     
     for i in range(2, k+1):
@@ -441,8 +441,8 @@ def show_solution_multi(n, cellules, verticaux, horizontaux, k, path):
     """ Affiche graphiquement la solution trouvée
     """
     tmp = np.copy(cellules)
-    for r in range(k, 0, -1):
-        if path[r]:
+    for r in path:
+        if path[r] and r != 1:
             x, y = path[r][0]
             for xt, yt in path[r][1:]:
                 clear_output(wait=True)
@@ -454,6 +454,17 @@ def show_solution_multi(n, cellules, verticaux, horizontaux, k, path):
             clear_output(wait=True)
             showgrid(n,tmp,verticaux,horizontaux)
             print("Solution trouvée pour le robot", r)
+    x, y = path[1][0]
+    for xt, yt in path[1][1:]:
+        clear_output(wait=True)
+        showgrid(n,tmp,verticaux,horizontaux)
+        time.sleep(0.5)
+        tmp = maj_pos(1, x, y, xt, yt, tmp)
+        print(x, y)
+        x, y = xt, yt
+    clear_output(wait=True)
+    showgrid(n,tmp,verticaux,horizontaux)
+    print("Solution trouvée pour le robot 1")
 
 #*******************************Partie 2*********************************
 
