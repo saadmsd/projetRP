@@ -362,7 +362,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
     k : nombre de robots
     render : affichage de la solution
     """
-    born_sup, path = recherche_arborescente(m, cellules, verticaux, horizontaux, render=False)
+    born_sup, path1 = recherche_arborescente(m, cellules, verticaux, horizontaux, render=False)
     if born_sup != float('inf'):
         m = born_sup
     n = len(cellules)
@@ -376,58 +376,67 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
     
     queue = deque()
     min_cost = m
-    best_path = {}
-    best_path[1] = path
     
+    path = {i : [] for i in range(1, k+1)}
+    path[1] = path1
     for i in range(2, k+1):
         depart = np.where(cellules == i)
         x = depart[0][0]
         y = depart[1][0]
-        path = []
-        path.append((x, y))
-        queue.append((tmp, i, x, y, cout, path))
+        path[i] = [(x, y)]
+        queue.append((tmp, cout, path))
+    best_path = path
     while queue:
-        current, r, x, y, cost, path = queue.popleft() # on récupère le premier élément de la file
-        if cost > m or cost >= min_cost: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
+        current, cost, path = queue.popleft() # on récupère le premier élément de la file
+        if cost > m or cost >= min_cost-1: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
             break
         #if x == butx and y == buty: # on a atteint la cible
             continue
         if np.isin(-1, current): # on verifie si la cible n'est pas bloquée par un robot
             tmp = np.copy(current)
-            cost_bleu, path_bleu = recherche_arborescente(m-cost, tmp, verticaux, horizontaux, render=False)
+            cost_bleu, path_bleu = recherche_arborescente(min_cost-cost, tmp, verticaux, horizontaux, render=False)
             cost_all = cost + cost_bleu
             if cost_all < min_cost:
-                best_path[r] = path
+                best_path = path.copy()
                 min_cost = cost_all
                 best_path[1] = path_bleu
-        
-        tmp = np.copy(current)
-        
-        # Exploration gauche
-        xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
-        
-        tmp = np.copy(current)
-        
-        # Exploration bas
-        xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
+        for r in range(2, k+1):
+            tmp = np.copy(current)
+            x, y = path[r][-1]
+            # Exploration gauche
+            xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                new_path = path.copy()
+                new_path[r] = path[r] + [(xt, yt)]
+                queue.append((tmp, cost+1, new_path))
             
-        tmp = np.copy(current)
-        
-        # Exploration droite
-        xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
+            tmp = np.copy(current)
             
-        tmp = np.copy(current)
+            # Exploration bas
+            xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                new_path = path.copy()
+                new_path[r] = path[r] + [(xt, yt)]
+                queue.append((tmp, cost+1, new_path))
+                
+            tmp = np.copy(current)
+            
+            # Exploration droite
+            xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                new_path = path.copy()
+                new_path[r] = path[r] + [(xt, yt)]
+                queue.append((tmp, cost+1, new_path))
+                
+            tmp = np.copy(current)
+            
+            # Exploration haut
+            xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                new_path = path.copy()
+                new_path[r] = path[r] + [(xt, yt)]
+                queue.append((tmp, cost+1, new_path))
         
-        # Exploration haut
-        xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, r, xt, yt, cost+1, path + [(xt, yt)]))
             
     if min_cost >= m:
         print("Pas de solution inférieure à", m, "mouvements")
