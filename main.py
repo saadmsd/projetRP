@@ -799,27 +799,49 @@ def obstacle_H2(xy1, xy2, verticaux, horizontaux):
     Vérifie s'il n'y a pas de murs entre deux positions.
     """
 
+    if xy1 == xy2:
+        return False
+
     x1, y1 = xy1
     x2, y2 = xy2
 
-    # pour que le for fonctionne dans les deux sens
-    y_min = min(y1, y2)
-    y_max = max(y1, y2)
+    direction = ""
+    if x1>x2:
+        direction = "haut"
+    elif x1<x2:
+        direction = "bas"
+    elif y1>y2:
+        direction = "gauche"
+    elif y1<y2:
+        direction = "droite"
+
+    # y_min = min(y1, y2)
+    # y_max = max(y1, y2)
 
     # pour que le for fonctionne dans les deux sens
-    x_min = min(x1, x2)
-    x_max = max(x1, x2)
+    # x_min = min(x1, x2)
+    # x_max = max(x1, x2)
 
     # Vérification de la direction du déplacement
     if x1 == x2:  # Déplacement horizontal
-        for m in range(y_min,y_max):
-            if verticaux[x1][m] == 1: # si on trouve un mur vertical
-                return True
+        if direction == "gauche":
+            for m in range(y2,y1):
+                if verticaux[x1][m-1] == 1:
+                    return True
+        elif direction == "droite":
+            for m in range(y1,y2):
+                if verticaux[x1][m] == 1:
+                    return True
             
     elif y1 == y2:  # Déplacement vertical
-        for m in range(x_min,x_max):
-            if horizontaux[m][x1] == 1: # si on trouve un mur horizontal
-                return True
+        if direction == "haut":
+            for m in range(x2,x1):
+                if horizontaux[m-1][y1] == 1:
+                    return True
+        elif direction == "bas":
+            for m in range(x1,x2):
+                if horizontaux[m][y1] == 1:
+                    return True
     elif x1 != x2 and y1 != y2: # Si les positions ne sont pas alignées horizontalement ou verticalement
         return True
     
@@ -863,7 +885,8 @@ def A_star_h2(cellules, verticaux, horizontaux):
             etat_ouverts.append((1,(pos_x, pos_y), (position[0][0], position[1][0])))
         
 
-    """print(f"etat_fils = {etat_fils}")"""
+    """print(f"etat_fils = {etat_fils}")
+    print(f"etat_ouverts = {etat_ouverts}")"""
 
 
     while etat_ouverts!=[]:
@@ -917,11 +940,19 @@ def A_star_h2(cellules, verticaux, horizontaux):
             if not(obstacle_H2(etat_dev[1], (pos_x, pos_y), verticaux, horizontaux)):
                 etat_fils.append((etat_dev[0]+1,(pos_x, pos_y), (etat_dev[1][0], etat_dev[1][1])))
                 etat_ouverts.append((etat_dev[0]+1,(pos_x, pos_y), (etat_dev[1][0], etat_dev[1][1])))
+
+
+        etat_ouvertsTMP = etat_ouverts.copy()
          
         for etatO in etat_ouverts: # On retire les états ouverts qui sont dans les états fermés
             for etatF in etat_fermes:
                 if etatO[1] == etatF[1] and any(etat[1] == etatO[1] for etat in etat_ouverts) and etatO in etat_ouverts:
-                    etat_ouverts.remove(etatO)
+                    etat_ouvertsTMP.remove(etatO)
+
+        # print(f'etat_ouvertsTMP : {etat_ouvertsTMP}')
+
+        etat_ouverts = etat_ouvertsTMP.copy()
+        
 
         """print(f"i = {i}")
         
@@ -930,7 +961,7 @@ def A_star_h2(cellules, verticaux, horizontaux):
         print(f"etat_fermes = {etat_fermes}")"""
 
 
-    raise Exception("probleme de cible, elle est surement bloquée par un mur, verifier la map ")
+    return [], 0  # Si aucun chemin n'est trouvé
 
 
 #*******************************TestH2*********************************#
