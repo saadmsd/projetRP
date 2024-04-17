@@ -492,8 +492,14 @@ def show_solution_multi(n, cellules, verticaux, horizontaux, k, path):
 #- 1 si le robot et la cible sont sur la meme cible ou colonne.
 #- 0 si le robot et la cible sont sur la meme case.
 
-# Définition de la fonction heuristique h1
-def h1(position, cible):
+
+def h1(position, cible): 
+    """ 
+    Heuristique h1
+    position : tuple (ligne, colonne) du robot
+    cible : tuple (ligne, colonne) de la cible
+    """
+
 
     ligne, col = position
 
@@ -524,11 +530,17 @@ def majCellules(cellules, etat_dev):
 
 # Définition de la fonction A*
 def A_star(cellules, verticaux, horizontaux):
-    
+    """
+    A* pour trouver le chemin optimal avec h1
+    cellules : matrice des cellules
+    verticaux : murs verticaux
+    horizontaux : murs horizontaux
+    """
+
     i=0 # Compteur pour éviter une boucle infinie
     path = [] # Chemin à retourner
     n = len(cellules) 
-    m = (n*n)/2 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
+    m = (n*n) # Nombre max pour pas trop d'itérations (à ajuster si besoin)
     copCellules = np.copy(cellules) 
     position = np.where(cellules == 1) # Position de départ
     cible = np.where(cellules == -1) # Position de la cible
@@ -857,10 +869,7 @@ def A_star_h2(cellules, verticaux, horizontaux):
     evalH2 = evaluation_H2(cellules, verticaux, horizontaux)
     cible = np.where(cellules == -1)
     position = np.where(cellules == 1)
-    n = len(cellules)
-    r = 1
     i = 0
-    ite = 0
     etat_fils = []
     etat_ouverts = []
     etat_fermes = []
@@ -1014,13 +1023,13 @@ def A_star_h2(cellules, verticaux, horizontaux):
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, -1, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0],
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 #                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+#                 [0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
 
 # cellulesTest_np = np.array(cellulesTest)
 
@@ -1060,7 +1069,10 @@ def A_star_h2(cellules, verticaux, horizontaux):
 
 # print(f"verticaux = {verticaux_np}, horizontaux = {horizontaux_np}")
 
+# chemin, cout = A_star(cellulesTest_np, verticaux_np, horizontaux_np)
 
-# print(f"chemin : {A_star(cellulesTest_np, verticaux_np, horizontaux_np)[0]}, cout : {A_star(cellulesTest_np, verticaux_np, horizontaux_np)[1]}")
+# print(f"chemin : {chemin}, cout : {cout}")
 
-# showgrid(12,cellulesTest_np,verticaux_np,horizontaux_np)
+# # showgrid(len(cellulesTest_np),cellulesTest_np,verticaux_np,horizontaux_np)
+
+# show_solution(len(cellulesTest_np),cellulesTest_np, verticaux_np, horizontaux_np, chemin)
