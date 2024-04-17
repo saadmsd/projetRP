@@ -2,9 +2,8 @@ import numpy as np
 import random
 from matplotlib import pyplot as plt
 from IPython.display import clear_output
-from collections import deque
 import time
-import heapq
+import copy as cp
 
 def generateRandomInstances(n,k):
     if not type(n) is int or not type(k) is int:
@@ -283,11 +282,12 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
     path = []
     path.append((x, y))
     best_path = []
-    queue = deque([(tmp, x, y, cout, path)])
+    last_move = ""
+    queue = [(tmp, x, y, cout, path, last_move)]
     min_cost = float('inf')
     
     while queue:
-        current, x, y, cost, path = queue.popleft() # on récupère le premier élément de la file
+        current, x, y, cost, path, last_move = queue.pop(0) # on récupère le premier élément de la file
         if cost > m or cost >= min_cost: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
             break
         
@@ -300,30 +300,34 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
         tmp = np.copy(current)
         
         # Exploration gauche
-        xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
-        
-        tmp = np.copy(current)
+        if last_move != "droite":
+            xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "gauche"))
+            
+            tmp = np.copy(current)
         
         # Exploration bas
-        xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
-        
-        tmp = np.copy(current)
+        if last_move != "haut":
+            xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "bas"))
+            
+            tmp = np.copy(current)
         
         # Exploration droite
-        xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
-        
-        tmp = np.copy(current)
+        if last_move != "gauche":
+            xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "droite"))
+            
+            tmp = np.copy(current)
         
         # Exploration haut
-        xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux)
-        if fait:
-            queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)]))
+        if last_move != "bas":
+            xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux)
+            if fait:
+                queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "haut"))
     
     if min_cost != float('inf'):
         # on affiche la solution si elle existe
@@ -337,18 +341,22 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
 def show_solution(n, cellules, verticaux, horizontaux, path):
     """ Affiche graphiquement la solution trouvée
     """
+    
     tmp = np.copy(cellules)
-    x, y = path[0]
-    for xt, yt in path[1:]:
+    try:
+        x, y = path[0]
+        for xt, yt in path[1:]:
+            clear_output(wait=True)
+            showgrid(n,tmp,verticaux,horizontaux)
+            time.sleep(0.5)
+            tmp = maj_pos(1, x, y, xt, yt, tmp)
+            print(x, y)
+            x, y = xt, yt
         clear_output(wait=True)
         showgrid(n,tmp,verticaux,horizontaux)
-        time.sleep(0.5)
-        tmp = maj_pos(1, x, y, xt, yt, tmp)
-        print(x, y)
-        x, y = xt, yt
-    clear_output(wait=True)
-    showgrid(n,tmp,verticaux,horizontaux)
-    print("Solution trouvée")
+        print("Solution trouvée")
+    except:
+        print("Pas de solution trouvée")
 
 #Question 5
 
@@ -374,7 +382,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
     cout = 0
     tmp = np.copy(cellules)
     
-    queue = deque()
+    queue = []
     min_cost = m
     
     path = {i : [] for i in range(1, k+1)}
@@ -385,9 +393,9 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
         y = depart[1][0]
         path[i] = [(x, y)]
         queue.append((tmp, cout, path))
-    best_path = path
+    best_path = cp.copy(path)
     while queue:
-        current, cost, path = queue.popleft() # on récupère le premier élément de la file
+        current, cost, path = queue.pop(0) # on récupère le premier élément de la file
         if cost > m or cost >= min_cost-1: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
             break
         #if x == butx and y == buty: # on a atteint la cible
@@ -397,7 +405,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             cost_bleu, path_bleu = recherche_arborescente(min_cost-cost, tmp, verticaux, horizontaux, render=False)
             cost_all = cost + cost_bleu
             if cost_all < min_cost:
-                best_path = path.copy()
+                best_path = cp.copy(path)
                 min_cost = cost_all
                 best_path[1] = path_bleu
         for r in range(2, k+1):
@@ -406,7 +414,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             # Exploration gauche
             xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux)
             if fait:
-                new_path = path.copy()
+                new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
                 queue.append((tmp, cost+1, new_path))
             
@@ -415,7 +423,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             # Exploration bas
             xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux)
             if fait:
-                new_path = path.copy()
+                new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
                 queue.append((tmp, cost+1, new_path))
                 
@@ -424,7 +432,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             # Exploration droite
             xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux)
             if fait:
-                new_path = path.copy()
+                new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
                 queue.append((tmp, cost+1, new_path))
                 
@@ -433,7 +441,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             # Exploration haut
             xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux)
             if fait:
-                new_path = path.copy()
+                new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
                 queue.append((tmp, cost+1, new_path))
         
