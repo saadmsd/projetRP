@@ -772,6 +772,9 @@ def explore_hautH2(n, r, x, y, cellules, verticaux, horizontaux, evalH2, i, rend
 def evaluation_H2(cellules, verticaux, horizontaux):
     """
     Evaluation de l'heuristique h2 pour toute la carte de cellules
+    cellules : matrice des cellules
+    verticaux : murs verticaux
+    horizontaux : murs horizontaux
     """
 
 
@@ -809,6 +812,10 @@ def evaluation_H2(cellules, verticaux, horizontaux):
 def obstacle_H2(xy1, xy2, verticaux, horizontaux):
     """
     Vérifie s'il n'y a pas de murs entre deux positions.
+    xy1 : tuple (ligne, colonne) de la position du robot
+    xy2 : tuple (ligne, colonne) de la position de la destination du robot
+    verticaux : murs verticaux
+    horizontaux : murs horizontaux
     """
 
     if xy1 == xy2:
@@ -838,7 +845,7 @@ def obstacle_H2(xy1, xy2, verticaux, horizontaux):
     if x1 == x2:  # Déplacement horizontal
         if direction == "gauche":
             for m in range(y2,y1):
-                if verticaux[x1][m-1] == 1:
+                if verticaux[x1][m] == 1:
                     return True
         elif direction == "droite":
             for m in range(y1,y2):
@@ -848,7 +855,7 @@ def obstacle_H2(xy1, xy2, verticaux, horizontaux):
     elif y1 == y2:  # Déplacement vertical
         if direction == "haut":
             for m in range(x2,x1):
-                if horizontaux[m-1][y1] == 1:
+                if horizontaux[m][y1] == 1:
                     return True
         elif direction == "bas":
             for m in range(x1,x2):
@@ -928,7 +935,7 @@ def A_star_h2(cellules, verticaux, horizontaux):
                 path.append((cible[0][0],cible[1][0])) # On ajoute la cible au path
                 path.append(etat_dev[1]) # On ajoute l'état qui, developpé, a trouvé la cible
                 etat_tmp = etat_dev[2] # On récupère son état parent
-                while True : # il faut reparcourir toute la liste des etats fermes pour retrouver le chemin, donc while True
+                while True : # il faut reparcourir toute la liste des etats fermes pour retrouver le chemin, car quand on trouve un parent, il faut recommencer la boucle for jusqu'à trouver la cible.
                     for etatf in etat_fermes:
                         if etat_tmp == (position[0][0], position[1][0]): # Si on arrive à la position de départ, on sort grace au break
                             print(f"i = {i}")
@@ -975,45 +982,51 @@ def A_star_h2(cellules, verticaux, horizontaux):
 
 #*******************************TestH2*********************************#
 
-# cellulesTestH2 = [[0, 0, 0, 0, 0, 0, 0, 0],
-#                   [0, -1, 0, 0, 0, 0, 0, 0],
-#                   [0, 0, 0, 0, 0, 0, 0, 0],
-#                   [0, 0, 0, 0, 0, 0, 0, 0],
-#                   [0, 0, 0, 0, 0, 0, 0, 0],
-#                   [0, 0, 0, 0, 0, 0, 0, 0],
-#                   [1, 0, 0, 0, 0, 0, 0, 0],
-#                   [0, 0, 0, 0, 0, 0, 0, 0]]
+cellulesTestH2 = [[0, 0, -1, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 1, 0]]
 
-# horizontauxH2 = [[0, 0, 0, 0, 0, 0, 1, 0],
-#                   [0, 1, 0, 0, 0, 0, 0, 0],
-#                   [1, 0, 0, 0, 0, 0, 0, 0],
-#                   [0, 0, 0, 0, 0, 0, 0, 1],
-#                   [1, 0, 0, 0, 0, 1, 0, 0],
-#                   [0, 0, 0, 0, 0, 0, 0, 1],
-#                   [0, 0, 1, 0, 0, 0, 0, 0]]
+horizontauxH2 = [[0, 0, 0, 0, 0, 0, 1, 0],
+                  [0, 1, 0, 0, 0, 0, 0, 0],
+                  [1, 0, 0, 0, 0, 0, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 1],
+                  [1, 0, 0, 0, 0, 1, 0, 0],
+                  [0, 0, 0, 0, 0, 0, 0, 1],
+                  [0, 0, 1, 0, 0, 0, 0, 0]]
 
-# verticauxH2 = [[0, 1, 0, 0, 1, 0, 0],
-#                 [0, 1, 0, 0, 0, 1, 0],
-#                 [0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 1, 0, 0],
-#                 [0, 0, 1, 0, 0, 0, 0],
-#                 [0, 1, 0, 0, 1, 0, 0]]
-
-
-# cellulesTestH2_np = np.array(cellulesTestH2)
-# verticauxH2_np = np.array(verticauxH2)
-# horizontauxH2_np = np.array(horizontauxH2)
+verticauxH2 = [[0, 1, 0, 0, 1, 0, 0],
+                [0, 1, 0, 0, 0, 1, 0],
+                [0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 1, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0],
+                [0, 1, 0, 0, 1, 0, 0]]
 
 
-# res = evaluation_H2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+cellulesTestH2_np = np.array(cellulesTestH2)
+verticauxH2_np = np.array(verticauxH2)
+horizontauxH2_np = np.array(horizontauxH2)
 
-# print(f"res = {res}")
 
-# path , cout = A_star_h2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
 
-# print(f"path = {path}, cout = {cout}")
+
+res = evaluation_H2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+
+print(f"res = \n {res}")
+
+path , cout = A_star_h2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+
+print(f"path = {path}, cout = {cout}")
+
+print(obstacle_H2((3,0), (1,0), verticauxH2_np, horizontauxH2_np))
+
+showgrid(len(cellulesTestH2), cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
 
 
 #*******************************TestH1*********************************#
