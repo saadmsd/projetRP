@@ -149,7 +149,17 @@ def showgrid(n,cellules,verticaux,horizontaux):
 
 #Question 4
 
-def rencontre_obstacle(n, x, y, xt, yt, cellules, murs, direction):
+def rencontre_obstacle(n, x, y, xt, yt, cellules, murs, direction)->bool:
+    """
+    Fonction qui vérifie si le robot rencontre un obstacle
+    n : taille de la grille
+    x, y : position actuelle du robot
+    xt, yt : position suivante du robot
+    cellules : matrice des cellules
+    murs : murs verticaux ou horizontaux
+    direction : direction du mouvement
+    Return : True si le robot rencontre un obstacle, False sinon
+    """
     if (xt<0 or yt<0 or xt>=n or yt>=n):
         return True
     if (cellules[xt][yt]!=0 and cellules[xt][yt]!=-1):
@@ -169,11 +179,28 @@ def rencontre_obstacle(n, x, y, xt, yt, cellules, murs, direction):
     return False
 
 def maj_pos(r, x, y, xt, yt, cellules):
+    """
+    Met à jour la position du robot
+    r : robot
+    x, y : position actuelle du robot
+    xt, yt : position suivante du robot
+    cellules : matrice des cellules
+    Return : matrice des cellules mise à jour
+    """
     cellules[x][y] = 0
     cellules[xt][yt] = r
     return cellules
 
-def explore_gauche(n, r, x, y, cellules, verticaux, horizontaux, render=False):
+def explore_gauche(n, r, x, y, cellules, verticaux):
+    """
+    Exploration gauche
+    n : taille de la grille
+    r : robot
+    x, y : position actuelle du robot
+    cellules : matrice des cellules
+    verticaux : murs verticaux
+    Return : nouvelle position du robot, fait (True si le robot a bougé, False sinon)
+    """
     # Exploration gauche
     fait = False
     xt = x
@@ -184,17 +211,23 @@ def explore_gauche(n, r, x, y, cellules, verticaux, horizontaux, render=False):
         yt = y-1
         
         cellules = maj_pos(r, x, y, xt, yt, cellules)
-        if render:
-            clear_output(wait=True)
-            showgrid(n,cellules,verticaux,horizontaux)
-            print("gauche")
+        
         x = xt
         y = yt
         #print(x, y)
         fait = True
     return x, y, fait
 
-def explore_bas(n, r, x, y, cellules, verticaux, horizontaux, render=False):
+def explore_bas(n, r, x, y, cellules, horizontaux):
+    """
+    Exploration bas
+    n : taille de la grille
+    r : robot
+    x, y : position actuelle du robot
+    cellules : matrice des cellules
+    horizontaux : murs horizontaux
+    Return : nouvelle position du robot, fait (True si le robot a bougé, False sinon)
+    """
     # Exploration bas
     fait = False
     xt = x
@@ -205,17 +238,23 @@ def explore_bas(n, r, x, y, cellules, verticaux, horizontaux, render=False):
         yt = y
         
         cellules = maj_pos(r, x, y, xt, yt, cellules)
-        if render:
-            clear_output(wait=True)
-            showgrid(n,cellules,verticaux,horizontaux)
-            print("bas")
+        
         x = xt
         y = yt
         #print(x, y)
         fait = True
     return x, y, fait
 
-def explore_droite(n, r, x, y, cellules, verticaux, horizontaux, render=False):
+def explore_droite(n, r, x, y, cellules, verticaux):
+    """
+    Exploration droite
+    n : taille de la grille
+    r : robot
+    x, y : position actuelle du robot
+    cellules : matrice des cellules
+    verticaux : murs verticaux
+    Return : nouvelle position du robot, fait (True si le robot a bougé, False sinon)
+    """
     # Exploration droite
     fait = False
     xt = x
@@ -226,17 +265,23 @@ def explore_droite(n, r, x, y, cellules, verticaux, horizontaux, render=False):
         yt = y+1
         
         cellules = maj_pos(r, x, y, xt, yt, cellules)
-        if render:
-            clear_output(wait=True)
-            showgrid(n,cellules,verticaux,horizontaux)
-            print("droite")
+        
         x = xt
         y = yt
         #print(x, y)
         fait = True
     return x, y, fait
 
-def explore_haut(n, r, x, y, cellules, verticaux, horizontaux, render=False):
+def explore_haut(n, r, x, y, cellules, horizontaux):
+    """
+    Exploration haut
+    n : taille de la grille
+    r : robot
+    x, y : position actuelle du robot
+    cellules : matrice des cellules
+    horizontaux : murs horizontaux
+    Return : nouvelle position du robot, fait (True si le robot a bougé, False sinon)
+    """
     # Exploration haut
     fait = False
     xt = x
@@ -247,10 +292,7 @@ def explore_haut(n, r, x, y, cellules, verticaux, horizontaux, render=False):
         yt = y
         
         cellules = maj_pos(r, x, y, xt, yt, cellules)
-        if render:
-            clear_output(wait=True)
-            showgrid(n,cellules,verticaux,horizontaux)
-            print("haut")
+       
         x = xt
         y = yt
         #print(x, y)
@@ -301,7 +343,7 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
         
         # Exploration gauche
         if last_move != "droite":
-            xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux)
             if fait:
                 queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "gauche"))
             
@@ -309,7 +351,7 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
         
         # Exploration bas
         if last_move != "haut":
-            xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_bas(n, r, x, y, tmp, horizontaux)
             if fait:
                 queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "bas"))
             
@@ -317,7 +359,7 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
         
         # Exploration droite
         if last_move != "gauche":
-            xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux)
             if fait:
                 queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "droite"))
             
@@ -325,7 +367,7 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
         
         # Exploration haut
         if last_move != "bas":
-            xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_haut(n, r, x, y, tmp, horizontaux)
             if fait:
                 queue.append((tmp, xt, yt, cost+1, path + [(xt, yt)], "haut"))
     
@@ -412,7 +454,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             tmp = np.copy(current)
             x, y = path[r][-1]
             # Exploration gauche
-            xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_gauche(n, r, x, y, tmp, verticaux)
             if fait:
                 new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
@@ -421,7 +463,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             tmp = np.copy(current)
             
             # Exploration bas
-            xt, yt, fait = explore_bas(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_bas(n, r, x, y, tmp, horizontaux)
             if fait:
                 new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
@@ -430,7 +472,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             tmp = np.copy(current)
             
             # Exploration droite
-            xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_droite(n, r, x, y, tmp, verticaux)
             if fait:
                 new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
@@ -439,7 +481,7 @@ def recherche_multi_arborescente(m, cellules, verticaux, horizontaux, k, render=
             tmp = np.copy(current)
             
             # Exploration haut
-            xt, yt, fait = explore_haut(n, r, x, y, tmp, verticaux, horizontaux)
+            xt, yt, fait = explore_haut(n, r, x, y, tmp, horizontaux)
             if fait:
                 new_path = cp.copy(path)
                 new_path[r] = path[r] + [(xt, yt)]
@@ -557,16 +599,16 @@ def A_star(cellules, verticaux, horizontaux):
     etat_fermes.append(etat_dev) # On ajoute l'état de départ à la liste des états fermés, d'ou la forme (cout, position)
 
     # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils
-    x,y,fait = explore_haut(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
+    x,y,_ = explore_haut(n, r, position[0][0], position[1][0], copCellules, horizontaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     copCellules = np.copy(cellules)
-    x,y,fait = explore_bas(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
+    x,y,_ = explore_bas(n, r, position[0][0], position[1][0], copCellules, horizontaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     copCellules = np.copy(cellules)
-    x,y,fait = explore_gauche(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
+    x,y,_ = explore_gauche(n, r, position[0][0], position[1][0], copCellules, verticaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
     copCellules = np.copy(cellules)
-    x,y,fait = explore_droite(n, r, position[0][0], position[1][0], copCellules, verticaux, horizontaux)
+    x,y,_ = explore_droite(n, r, position[0][0], position[1][0], copCellules, verticaux)
     etat_fils.append((1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
     for etat,index in zip(etat_fils, range(len(etat_fils))): # On ajoute les états fils à la liste des états ouverts
@@ -605,16 +647,16 @@ def A_star(cellules, verticaux, horizontaux):
         """print(f"etat_dev = {etat_dev}")"""
         copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
         # On explore les 4 directions possibles qu'on ajoutera à la liste des états fils comme precedemment        
-        x,y,fait = explore_haut(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
+        x,y,_ = explore_haut(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
         copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
-        x,y,fait = explore_bas(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
+        x,y,_ = explore_bas(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, horizontaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
         copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
-        x,y,fait = explore_gauche(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
+        x,y,_ = explore_gauche(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
         copCellules = majCellules(cellules, etat_dev) # On met à jour les cellules en fonction de l'état développé
-        x,y,fait = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux, horizontaux)
+        x,y,_ = explore_droite(n, r, etat_dev[1][0], etat_dev[1][1], copCellules, verticaux)
         etat_fils.append((etat_dev[0]+1, (x, y), etat_dev[1])) # On ajoute l'état parent
 
         """print(f"etat_fils = {etat_fils}")
