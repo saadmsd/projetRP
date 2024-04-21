@@ -375,8 +375,8 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
         # on affiche la solution si elle existe
         if render:
             show_solution(n, cellules, verticaux, horizontaux, best_path)
-    else:
-        print("Pas de solution trouvée pour", m, "mouvements")
+    #else:
+        #print("Pas de solution trouvée pour", m, "mouvements")
     
     return min_cost, best_path
 
@@ -1024,51 +1024,51 @@ def A_star_h2(cellules, verticaux, horizontaux):
 
 #*******************************TestH2*********************************#
 
-cellulesTestH2 = [[0, 0, -1, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 1, 0]]
-
-horizontauxH2 = [[0, 0, 0, 0, 0, 0, 1, 0],
-                  [0, 1, 0, 0, 0, 0, 0, 0],
-                  [1, 0, 0, 0, 0, 0, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 1],
-                  [1, 0, 0, 0, 0, 1, 0, 0],
-                  [0, 0, 0, 0, 0, 0, 0, 1],
-                  [0, 0, 1, 0, 0, 0, 0, 0]]
-
-verticauxH2 = [[0, 1, 0, 0, 1, 0, 0],
-                [0, 1, 0, 0, 0, 1, 0],
-                [0, 0, 0, 0, 0, 0, 0],
-                [0, 0, 0, 0, 0, 0, 0],
-                [0, 0, 0, 0, 0, 0, 0],
-                [0, 0, 0, 0, 1, 0, 0],
-                [0, 0, 1, 0, 0, 0, 0],
-                [0, 1, 0, 0, 1, 0, 0]]
-
-
-cellulesTestH2_np = np.array(cellulesTestH2)
-verticauxH2_np = np.array(verticauxH2)
-horizontauxH2_np = np.array(horizontauxH2)
-
-
-
-
-res = evaluation_H2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
-
-print(f"res = \n {res}")
-
-path , cout = A_star_h2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
-
-print(f"path = {path}, cout = {cout}")
-
-print(obstacle_H2((3,0), (1,0), verticauxH2_np, horizontauxH2_np))
-
-showgrid(len(cellulesTestH2), cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+#cellulesTestH2 = [[0, 0, -1, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 1, 0]]
+#
+#horizontauxH2 = [[0, 0, 0, 0, 0, 0, 1, 0],
+#                  [0, 1, 0, 0, 0, 0, 0, 0],
+#                  [1, 0, 0, 0, 0, 0, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 1],
+#                  [1, 0, 0, 0, 0, 1, 0, 0],
+#                  [0, 0, 0, 0, 0, 0, 0, 1],
+#                  [0, 0, 1, 0, 0, 0, 0, 0]]
+#
+#verticauxH2 = [[0, 1, 0, 0, 1, 0, 0],
+#                [0, 1, 0, 0, 0, 1, 0],
+#                [0, 0, 0, 0, 0, 0, 0],
+#                [0, 0, 0, 0, 0, 0, 0],
+#                [0, 0, 0, 0, 0, 0, 0],
+#                [0, 0, 0, 0, 1, 0, 0],
+#                [0, 0, 1, 0, 0, 0, 0],
+#                [0, 1, 0, 0, 1, 0, 0]]
+#
+#
+#cellulesTestH2_np = np.array(cellulesTestH2)
+#verticauxH2_np = np.array(verticauxH2)
+#horizontauxH2_np = np.array(horizontauxH2)
+#
+#
+#
+#
+#res = evaluation_H2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+#
+#print(f"res = \n {res}")
+#
+#path , cout = A_star_h2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
+#
+#print(f"path = {path}, cout = {cout}")
+#
+#print(obstacle_H2((3,0), (1,0), verticauxH2_np, horizontauxH2_np))
+#
+#showgrid(len(cellulesTestH2), cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
 
 
 #*******************************TestH1*********************************#
