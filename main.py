@@ -582,7 +582,7 @@ def A_star(cellules, verticaux, horizontaux):
     i=0 # Compteur pour éviter une boucle infinie
     path = [] # Chemin à retourner
     n = len(cellules) 
-    m = (n*n) # Nombre max pour pas trop d'itérations (à ajuster si besoin)
+    m = (n*n)/5 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
     copCellules = np.copy(cellules) 
     position = np.where(cellules == 1) # Position de départ
     cible = np.where(cellules == -1) # Position de la cible
