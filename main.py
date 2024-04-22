@@ -330,7 +330,7 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
     
     while queue:
         current, x, y, cost, path, last_move = queue.pop(0) # on récupère le premier élément de la file
-        if cost > m: #or cost >= min_cost: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
+        if cost > m or cost >= min_cost:  #on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
             break
         
         if x == butx and y == buty: # on a atteint la cible
@@ -571,8 +571,9 @@ def majCellules(cellules, etat_dev):
 
 
 # Définition de la fonction A*
-def A_star(cellules, verticaux, horizontaux):
+def A_star(b , cellules, verticaux, horizontaux):
     """
+    b : borne supérieure pour le nombre de mouvements
     A* pour trouver le chemin optimal avec h1
     cellules : matrice des cellules
     verticaux : murs verticaux
@@ -582,7 +583,7 @@ def A_star(cellules, verticaux, horizontaux):
     i=0 # Compteur pour éviter une boucle infinie
     path = [] # Chemin à retourner
     n = len(cellules) 
-    m = (n*n)/5 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
+    m = b*4 # Nombre max pour pas trop d'itérations (à ajuster si besoin)
     copCellules = np.copy(cellules) 
     position = np.where(cellules == 1) # Position de départ
     cible = np.where(cellules == -1) # Position de la cible
@@ -1020,114 +1021,3 @@ def A_star_h2(cellules, verticaux, horizontaux):
 
 
     return [], 0  # Si aucun chemin n'est trouvé
-
-
-#*******************************TestH2*********************************#
-
-#cellulesTestH2 = [[0, 0, -1, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 1, 0]]
-#
-#horizontauxH2 = [[0, 0, 0, 0, 0, 0, 1, 0],
-#                  [0, 1, 0, 0, 0, 0, 0, 0],
-#                  [1, 0, 0, 0, 0, 0, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 1],
-#                  [1, 0, 0, 0, 0, 1, 0, 0],
-#                  [0, 0, 0, 0, 0, 0, 0, 1],
-#                  [0, 0, 1, 0, 0, 0, 0, 0]]
-#
-#verticauxH2 = [[0, 1, 0, 0, 1, 0, 0],
-#                [0, 1, 0, 0, 0, 1, 0],
-#                [0, 0, 0, 0, 0, 0, 0],
-#                [0, 0, 0, 0, 0, 0, 0],
-#                [0, 0, 0, 0, 0, 0, 0],
-#                [0, 0, 0, 0, 1, 0, 0],
-#                [0, 0, 1, 0, 0, 0, 0],
-#                [0, 1, 0, 0, 1, 0, 0]]
-#
-#
-#cellulesTestH2_np = np.array(cellulesTestH2)
-#verticauxH2_np = np.array(verticauxH2)
-#horizontauxH2_np = np.array(horizontauxH2)
-#
-#
-#
-#
-#res = evaluation_H2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
-#
-#print(f"res = \n {res}")
-#
-#path , cout = A_star_h2(cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
-#
-#print(f"path = {path}, cout = {cout}")
-#
-#print(obstacle_H2((3,0), (1,0), verticauxH2_np, horizontauxH2_np))
-#
-#showgrid(len(cellulesTestH2), cellulesTestH2_np, verticauxH2_np, horizontauxH2_np)
-
-
-#*******************************TestH1*********************************#
-
-# cellulesTest = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
-
-# cellulesTest_np = np.array(cellulesTest)
-
-# but = np.where(cellulesTest_np == -1)
-
-# print(f"cellulesTest = {cellulesTest_np}")
-
-# verticaux = [[0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0],
-#             [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
-#             [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#             [1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1],
-#             [0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0],
-#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#             [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#             [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
-#             [0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0],
-#             [1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0]]
-
-# horizontaux = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
-#                 [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1],
-#                 [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0],
-#                 [1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1],
-#                 [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-#                 [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
-#                 [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
-#                 [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
-
-# verticaux_np = np.array(verticaux)
-# horizontaux_np = np.array(horizontaux)
-
-
-
-# print(f"verticaux = {verticaux_np}, horizontaux = {horizontaux_np}")
-
-# chemin, cout = A_star(cellulesTest_np, verticaux_np, horizontaux_np)
-
-# print(f"chemin : {chemin}, cout : {cout}")
-
-# # showgrid(len(cellulesTest_np),cellulesTest_np,verticaux_np,horizontaux_np)
-
-# show_solution(len(cellulesTest_np),cellulesTest_np, verticaux_np, horizontaux_np, chemin)
