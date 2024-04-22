@@ -1,0 +1,14 @@
+## Informations pour l'execution
+
+Suivre l'ordre du notebook qui fournit un jeu de test pour chaque grosse fonction : 
+
+-recherche_arborescente
+-recherche_multi_arborescente
+-A_star
+-A_star_h2
+
+Les signatures des fonctions sont presentes dans main.py, où sont egalement presentes les fonctions annexes (sans jeu de test) utilisées dans les principales fonctions.
+
+Les jeux de tests fournis contiennent une demonstration de l'algorithme avec show_solution.
+Ainsi qu'une comparaison sous forme de graphes des differents algorithmes utilisé, en fonction soit du temps soit du nombre de robots.
+
