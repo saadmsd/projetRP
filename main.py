@@ -330,7 +330,7 @@ def recherche_arborescente(m, cellules, verticaux, horizontaux, render=False):
     
     while queue:
         current, x, y, cost, path, last_move = queue.pop(0) # on récupère le premier élément de la file
-        if cost > m or cost >= min_cost: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
+        if cost > m: #or cost >= min_cost: # on arrête si on a dépassé le nombre de mouvements maximum ou si on a déjà trouvé un chemin plus court
             break
         
         if x == butx and y == buty: # on a atteint la cible
